@@ -4,10 +4,11 @@ import { useEffect, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Info, Star, Volume2, VolumeX } from "lucide-react"
+import { ArrowLeft, Info, Play, Star, Volume2, VolumeX } from "lucide-react"
 import { useLanguage } from "@/hooks/use-language"
 import { getTranslatedCategory, getTranslatedTips } from "@/lib/translated-health-data"
 import type { Tip } from "@/types/health"
+import { tipVideos, type TipVideo } from "@/lib/tip-videos"
 
 interface DetailScreenProps {
   tip: Tip
@@ -19,6 +20,8 @@ interface DetailScreenProps {
 export function DetailScreen({ tip, onBack, isFavorite, onToggleFavorite }: DetailScreenProps) {
   const { language, t } = useLanguage()
   const [isSpeaking, setIsSpeaking] = useState(false)
+  const [playingVideo, setPlayingVideo] = useState<string | null>(null)
+  const videos = tipVideos[tip.id] ?? []
   const categoryData = getTranslatedCategory(tip.category, language)
   // Re-derive in the current language: the stored tip may be in the old one.
   const currentTip = getTranslatedTips(language).find((item) => item.id === tip.id) ?? tip
@@ -101,6 +104,64 @@ export function DetailScreen({ tip, onBack, isFavorite, onToggleFavorite }: Deta
             {t.voiceReading}
           </Button>
         </div>
+
+
+        {videos.length > 0 && (
+          <Card className="mb-4 rounded-3xl border-sky-100 bg-white py-0 shadow-sm shadow-sky-900/5 dark:border-slate-800 dark:bg-slate-900">
+            <CardContent className="p-5">
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">{t.watchHow}</h2>
+              <div className="mt-4 space-y-4">
+                {videos.map((video: TipVideo) => (
+                  <div key={video.videoId}>
+                    {video.label && (
+                      <Badge className="mb-2 rounded-full border-0 bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-100 dark:bg-sky-500/15 dark:text-sky-300">
+                        {video.label[language]}
+                      </Badge>
+                    )}
+                    <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-900">
+                      {playingVideo === video.videoId ? (
+                        <iframe
+                          src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0`}
+                          title={video.title}
+                          className="absolute inset-0 h-full w-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                          referrerPolicy="strict-origin-when-cross-origin"
+                          allowFullScreen
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPlayingVideo(video.videoId)}
+                          aria-label={`${t.watchVideo}: ${video.title}`}
+                          className="group absolute inset-0 h-full w-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-500"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={`https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover"
+                          />
+                          <span className="absolute inset-0 flex items-center justify-center bg-slate-950/25 transition group-hover:bg-slate-950/35">
+                            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-red-600 text-white shadow-lg shadow-black/30 transition group-hover:scale-105">
+                              <Play aria-hidden="true" className="ml-0.5 h-6 w-6 fill-white" />
+                            </span>
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                    <p className="mt-2 text-sm font-semibold leading-snug text-slate-800 dark:text-slate-100">{video.title}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{video.channel} · YouTube</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 flex items-start gap-2 rounded-2xl bg-red-50 p-3 text-[13px] font-medium leading-relaxed text-red-800 ring-1 ring-red-100 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/20">
+                <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                {t.videoEmergencyWarning}
+              </p>
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="rounded-3xl border-slate-100 bg-white py-0 shadow-sm shadow-sky-900/5 dark:border-slate-800 dark:bg-slate-900">
           <CardContent className="p-5">

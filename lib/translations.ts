@@ -119,6 +119,9 @@ export interface Translation {
   instructions: string
   importantNote: string
   importantNoteText: string
+  watchHow: string
+  watchVideo: string
+  videoEmergencyWarning: string
 }
 
 export const translations: Record<Language, Translation> = {
@@ -241,6 +244,9 @@ export const translations: Record<Language, Translation> = {
     instructions: "Instruções",
     importantNote: "Nota Importante",
     importantNoteText: "Em casos de emergência médica, ligue 192 (SAMU) ou procure o hospital mais próximo.",
+    watchHow: "Ver como faz",
+    watchVideo: "Assistir ao vídeo",
+    videoEmergencyWarning: "Em emergência, ligue 192 primeiro. O vídeo é para aprender antes, não durante.",
   },
   
   es: {
@@ -362,6 +368,9 @@ export const translations: Record<Language, Translation> = {
     instructions: "Instrucciones",
     importantNote: "Nota Importante",
     importantNoteText: "En casos de emergencia médica, llama al número de emergencias o acude al hospital más cercano.",
+    watchHow: "Ver cómo se hace",
+    watchVideo: "Ver el video",
+    videoEmergencyWarning: "En una emergencia, llama primero al 192. El video es para aprender antes, no durante.",
   },
   
   en: {
@@ -483,5 +492,8 @@ export const translations: Record<Language, Translation> = {
     instructions: "Instructions",
     importantNote: "Important Note",
     importantNoteText: "In medical emergencies, call emergency services or go to the nearest hospital.",
+    watchHow: "See how it is done",
+    watchVideo: "Watch the video",
+    videoEmergencyWarning: "In an emergency, call 192 first. The video is for learning beforehand, not during.",
   },
 }
