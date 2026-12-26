@@ -2,7 +2,8 @@
 
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Star, Heart } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { ChevronRight, Heart, Star } from "lucide-react"
 import { useLanguage } from "@/hooks/use-language"
 import { getTranslatedTips, getTranslatedCategory } from "@/lib/translated-health-data"
 import type { Tip } from "@/types/health"
@@ -19,83 +20,89 @@ export function FavoritesScreen({ favorites, onTipSelect, onToggleFavorite }: Fa
   const favoriteTips = allTips.filter((tip: Tip) => favorites.includes(tip.id))
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/10 to-background">
-      {/* Header */}
-      <div className="bg-primary text-primary-foreground p-6 rounded-b-3xl shadow-lg">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2 rounded-full">
-              <Star className="w-6 h-6 text-black" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-black dark:text-primary-foreground">{t.favoritesScreenTitle}</h1>
-            </div>
+    <div className="min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-white dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
+      <header className="relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-sky-600 via-blue-600 to-cyan-500 px-6 pb-8 pt-8 text-white shadow-lg shadow-sky-600/20 dark:from-sky-800 dark:via-blue-900 dark:to-cyan-800">
+        <div aria-hidden="true" className="absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/10" />
+        <div aria-hidden="true" className="absolute -bottom-20 right-16 h-40 w-40 rounded-full bg-cyan-200/20" />
+        <div className="relative flex items-start justify-between gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 ring-1 ring-white/30 backdrop-blur">
+            <Star className="h-6 w-6 fill-amber-300 text-amber-300" />
           </div>
         </div>
-        <p className="text-gray-700 dark:text-primary-foreground/80 text-sm">{t.favoritesScreenSubtitle}</p>
-      </div>
+        <div className="relative mt-5">
+          <h1 className="text-balance text-2xl font-bold leading-tight tracking-tight">{t.favoritesScreenTitle}</h1>
+          <p className="mt-1.5 text-sm leading-snug text-sky-50/90">{t.favoritesScreenSubtitle}</p>
+          {favoriteTips.length > 0 && (
+            <Badge className="mt-3 rounded-full border-0 bg-white/20 px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/20">
+              {favoriteTips.length}
+            </Badge>
+          )}
+        </div>
+      </header>
 
-      {/* Favorites List */}
-      <div className="p-6 space-y-4 pb-24">
+      <main className="px-5 pb-28 pt-6">
         {favoriteTips.length > 0 ? (
-          favoriteTips.map((tip: Tip) => {
-            const categoryData = getTranslatedCategory(tip.category, language)
-            return (
-              <Card
-                key={tip.id}
-                className="cursor-pointer hover:shadow-lg transition-all"
-                onClick={() => onTipSelect(tip)}
-                role="button"
-                tabIndex={0}
-                aria-label={tip.title}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault()
-                    onTipSelect(tip)
-                  }
-                }}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-4">
-                    <div className={`${categoryData.color} p-3 rounded-lg flex-shrink-0`}>{tip.icon}</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h3 className="font-semibold text-base mb-1 text-black dark:text-foreground">{tip.title}</h3>
-                          <p className="text-sm text-muted-foreground text-pretty">{tip.description}</p>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            onToggleFavorite(tip.id)
-                          }}
-                          className="text-primary hover:text-muted-foreground flex-shrink-0"
-                          aria-label={t.favorites}
-                          aria-pressed={true}
-                        >
-                          <Star className="w-4 h-4 fill-current" />
-                        </Button>
-                      </div>
+          <div className="space-y-3">
+            {favoriteTips.map((tip: Tip) => {
+              const categoryData = getTranslatedCategory(tip.category, language)
+              return (
+                <Card
+                  key={tip.id}
+                  className="cursor-pointer rounded-3xl border-slate-100 bg-white py-0 shadow-sm shadow-sky-900/5 transition hover:-translate-y-0.5 hover:shadow-md hover:shadow-sky-900/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-slate-900 dark:focus-visible:ring-offset-slate-950"
+                  onClick={() => onTipSelect(tip)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={tip.title}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault()
+                      onTipSelect(tip)
+                    }
+                  }}
+                >
+                  <CardContent className="flex items-center gap-3.5 p-4">
+                    <div className={`${categoryData.color} flex h-12 w-12 shrink-0 items-center justify-center rounded-full`}>
+                      {tip.icon}
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })
-        ) : (
-          <div className="text-center py-12">
-            <div className="bg-muted/20 dark:bg-gray-600 p-6 rounded-full w-24 h-24 mx-auto mb-4 flex items-center justify-center">
-              <Heart className="w-8 h-8 text-black dark:text-white" />
-            </div>
-            <h3 className="text-lg font-semibold mb-2">{t.noFavoritesMessage.split('.')[0]}</h3>
-            <p className="text-muted-foreground text-sm text-balance">
-              {t.noFavoritesMessage}
-            </p>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-[15px] font-semibold leading-snug text-slate-900 dark:text-white">{tip.title}</h2>
+                      <p className="mt-0.5 text-pretty text-[13px] leading-snug text-slate-600 dark:text-slate-300">
+                        {tip.description}
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        onToggleFavorite(tip.id)
+                      }}
+                      className="h-11 w-11 shrink-0 rounded-full p-0 text-slate-400 hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-500/10"
+                      aria-label={t.favorites}
+                      aria-pressed={true}
+                    >
+                      <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+                    </Button>
+                    <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-300 dark:text-slate-600" />
+                  </CardContent>
+                </Card>
+              )
+            })}
           </div>
+        ) : (
+          <Card className="rounded-3xl border-dashed border-sky-200 bg-white/70 py-0 shadow-none dark:border-slate-700 dark:bg-slate-900/70">
+            <CardContent className="flex flex-col items-center px-6 py-10 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-500 dark:bg-amber-500/15 dark:text-amber-300">
+                <Heart className="h-8 w-8 fill-amber-200/60 dark:fill-amber-500/20" />
+              </div>
+              <h2 className="mt-4 text-base font-bold text-slate-900 dark:text-white">{t.noFavoritesTitle}</h2>
+              <p className="mt-1.5 max-w-xs text-pretty text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {t.noFavoritesMessage}
+              </p>
+            </CardContent>
+          </Card>
         )}
-      </div>
+      </main>
     </div>
   )
 }

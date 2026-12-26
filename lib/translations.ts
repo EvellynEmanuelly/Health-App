@@ -104,7 +104,12 @@ export interface Translation {
   favoritesScreenTitle: string
   favoritesScreenSubtitle: string
   noFavoritesMessage: string
+  noFavoritesTitle: string
   noSearchResultsMessage: string
+  noSearchResultsTitle: string
+  searchEmptyTitle: string
+  searchEmptyMessage: string
+  clearSearch: string
   searchInputPlaceholder: string
   
   // Common
@@ -228,8 +233,13 @@ export const translations: Record<Language, Translation> = {
     searchScreenSubtitle: "Encontre dicas específicas de saúde",
     favoritesScreenTitle: "Favoritos",
     favoritesScreenSubtitle: "Suas dicas salvas",
-    noFavoritesMessage: "Você ainda não tem dicas favoritas. Toque na estrela para adicionar dicas aos favoritos.",
-    noSearchResultsMessage: "Nenhuma dica encontrada. Tente usar outras palavras-chave.",
+    noFavoritesMessage: "Toque na estrela de uma dica para guardá-la aqui e encontrar rapidinho depois.",
+    noFavoritesTitle: "Nenhum favorito ainda",
+    noSearchResultsMessage: "Tente usar outras palavras, como \"engasgo\", \"febre\" ou \"queimadura\".",
+    noSearchResultsTitle: "Nenhuma dica encontrada",
+    searchEmptyTitle: "O que você procura?",
+    searchEmptyMessage: "Digite uma palavra para encontrar dicas de saúde, como \"engasgo\", \"febre\" ou \"ansiedade\".",
+    clearSearch: "Limpar busca",
     searchInputPlaceholder: "Digite para buscar...",
     
     // Common
@@ -352,8 +362,13 @@ export const translations: Record<Language, Translation> = {
     searchScreenSubtitle: "Encuentra consejos específicos de salud",
     favoritesScreenTitle: "Favoritos",
     favoritesScreenSubtitle: "Tus consejos guardados",
-    noFavoritesMessage: "Aún no tienes consejos favoritos. Toca la estrella para agregar consejos a favoritos.",
-    noSearchResultsMessage: "No se encontraron consejos. Intenta usar otras palabras clave.",
+    noFavoritesMessage: "Toca la estrella de un consejo para guardarlo aquí y encontrarlo rápido después.",
+    noFavoritesTitle: "Aún no tienes favoritos",
+    noSearchResultsMessage: "Prueba con otras palabras, como \"atragantamiento\", \"fiebre\" o \"quemadura\".",
+    noSearchResultsTitle: "No se encontraron consejos",
+    searchEmptyTitle: "¿Qué buscas?",
+    searchEmptyMessage: "Escribe una palabra para encontrar consejos de salud, como \"atragantamiento\", \"fiebre\" o \"ansiedad\".",
+    clearSearch: "Borrar búsqueda",
     searchInputPlaceholder: "Escribe para buscar...",
     
     // Common
@@ -476,8 +491,13 @@ export const translations: Record<Language, Translation> = {
     searchScreenSubtitle: "Find specific health tips",
     favoritesScreenTitle: "Favorites",
     favoritesScreenSubtitle: "Your saved tips",
-    noFavoritesMessage: "You don't have any favorite tips yet. Tap the star to add tips to favorites.",
-    noSearchResultsMessage: "No tips found. Try using other keywords.",
+    noFavoritesMessage: "Tap the star on a tip to keep it here and find it quickly later.",
+    noFavoritesTitle: "No favorites yet",
+    noSearchResultsMessage: "Try other words, like \"choking\", \"fever\" or \"burn\".",
+    noSearchResultsTitle: "No tips found",
+    searchEmptyTitle: "What are you looking for?",
+    searchEmptyMessage: "Type a word to find health tips, like \"choking\", \"fever\" or \"anxiety\".",
+    clearSearch: "Clear search",
     searchInputPlaceholder: "Type to search...",
     
     // Common

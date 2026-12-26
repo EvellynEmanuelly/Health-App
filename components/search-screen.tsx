@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Search, Star } from "lucide-react"
+import { ChevronRight, Search, SearchX, Sparkles, Star, X } from "lucide-react"
 import { useLanguage } from "@/hooks/use-language"
 import { searchTranslatedTips, getTranslatedCategory } from "@/lib/translated-health-data"
 import type { Tip } from "@/types/health"
@@ -25,100 +25,137 @@ export function SearchScreen({
   onToggleFavorite,
 }: SearchScreenProps) {
   const { t, language } = useLanguage()
-  const filteredTips = searchQuery.trim() ? searchTranslatedTips(searchQuery, language) : []
+  const hasQuery = searchQuery.trim().length > 0
+  const filteredTips = hasQuery ? searchTranslatedTips(searchQuery, language) : []
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/10 to-background">
-      {/* Header */}
-      <div className="bg-primary text-primary-foreground p-6 rounded-b-3xl shadow-lg">
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <h1 className="text-xl font-bold text-black dark:text-primary-foreground">{t.searchScreenTitle}</h1>
+    <div className="min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-white dark:from-slate-950 dark:via-slate-950 dark:to-slate-900">
+      <header className="relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-sky-600 via-blue-600 to-cyan-500 px-6 pb-12 pt-8 text-white shadow-lg shadow-sky-600/20 dark:from-sky-800 dark:via-blue-900 dark:to-cyan-800">
+        <div aria-hidden="true" className="absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/10" />
+        <div aria-hidden="true" className="absolute -bottom-20 right-16 h-40 w-40 rounded-full bg-cyan-200/20" />
+        <div className="relative flex items-start justify-between gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 ring-1 ring-white/30 backdrop-blur">
+            <Search className="h-6 w-6 text-white" />
           </div>
         </div>
-        <p className="text-gray-700 dark:text-primary-foreground/80 text-sm mb-4">{t.searchScreenSubtitle}</p>
+        <div className="relative mt-5">
+          <h1 className="text-balance text-2xl font-bold leading-tight tracking-tight">{t.searchScreenTitle}</h1>
+          <p className="mt-1.5 text-sm leading-snug text-sky-50/90">{t.searchScreenSubtitle}</p>
+        </div>
+      </header>
+
+      <div className="relative z-10 -mt-7 px-5">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-white" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-sky-600 dark:text-sky-400" />
           <Input
             placeholder={t.searchInputPlaceholder}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-10 bg-white/90 dark:bg-gray-700 border-0 text-black dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-300"
+            className="h-14 w-full rounded-full border-white bg-white pl-12 pr-12 text-[15px] text-slate-900 shadow-lg shadow-sky-900/10 placeholder:text-slate-500 focus-visible:ring-sky-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-400"
             aria-label={t.search}
             autoFocus
           />
+          {hasQuery && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onSearchChange("")}
+              className="absolute right-2 top-1/2 h-10 w-10 -translate-y-1/2 rounded-full p-0 text-slate-400 hover:bg-sky-50 hover:text-sky-700 dark:hover:bg-slate-800 dark:hover:text-sky-300"
+              aria-label={t.clearSearch}
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          )}
         </div>
       </div>
 
-      {/* Results */}
-      <div className="p-6 space-y-4 pb-24">
-        {searchQuery.trim() && (
-          <div className="flex items-center gap-2 mb-4">
-            <Badge variant="secondary">
-              {filteredTips.length} {filteredTips.length === 1 ? t.result : t.results}
-            </Badge>
-          </div>
+      <main className="px-5 pb-28 pt-6">
+        {hasQuery && (
+          <Badge
+            variant="secondary"
+            className="mb-4 rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
+          >
+            {filteredTips.length} {filteredTips.length === 1 ? t.result : t.results}
+          </Badge>
         )}
 
-        {filteredTips.map((tip: Tip) => {
-          const categoryData = getTranslatedCategory(tip.category, language)
-          return (
-            <Card
-              key={tip.id}
-              className="cursor-pointer hover:shadow-lg transition-all"
-              onClick={() => onTipSelect(tip)}
-              role="button"
-              tabIndex={0}
-              aria-label={tip.title}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault()
-                  onTipSelect(tip)
-                }
-              }}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-start gap-4">
-                  <div className={`${categoryData.color} p-3 rounded-lg flex-shrink-0`}>{tip.icon}</div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <h3 className="font-semibold text-base mb-1 text-black dark:text-foreground">{tip.title}</h3>
-                        <p className="text-sm text-muted-foreground text-pretty">{tip.description}</p>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onToggleFavorite(tip.id)
-                        }}
-                        className="text-muted-foreground hover:text-primary flex-shrink-0"
-                        aria-label={t.favorites}
-                        aria-pressed={favorites.includes(tip.id)}
-                      >
-                        <Star className={`w-4 h-4 ${favorites.includes(tip.id) ? "fill-current text-primary" : ""}`} />
-                      </Button>
-                    </div>
+        <div className="space-y-3">
+          {filteredTips.map((tip: Tip) => {
+            const categoryData = getTranslatedCategory(tip.category, language)
+            const isFavorite = favorites.includes(tip.id)
+            return (
+              <Card
+                key={tip.id}
+                className="cursor-pointer rounded-3xl border-slate-100 bg-white py-0 shadow-sm shadow-sky-900/5 transition hover:-translate-y-0.5 hover:shadow-md hover:shadow-sky-900/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-slate-900 dark:focus-visible:ring-offset-slate-950"
+                onClick={() => onTipSelect(tip)}
+                role="button"
+                tabIndex={0}
+                aria-label={tip.title}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    onTipSelect(tip)
+                  }
+                }}
+              >
+                <CardContent className="flex items-center gap-3.5 p-4">
+                  <div className={`${categoryData.color} flex h-12 w-12 shrink-0 items-center justify-center rounded-full`}>
+                    {tip.icon}
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          )
-        })}
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-[15px] font-semibold leading-snug text-slate-900 dark:text-white">{tip.title}</h2>
+                    <p className="mt-0.5 text-pretty text-[13px] leading-snug text-slate-600 dark:text-slate-300">
+                      {tip.description}
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onToggleFavorite(tip.id)
+                    }}
+                    className="h-11 w-11 shrink-0 rounded-full p-0 text-slate-400 hover:bg-amber-50 hover:text-amber-500 dark:hover:bg-amber-500/10"
+                    aria-label={t.favorites}
+                    aria-pressed={isFavorite}
+                  >
+                    <Star className={`h-5 w-5 ${isFavorite ? "fill-amber-400 text-amber-400" : ""}`} />
+                  </Button>
+                  <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-300 dark:text-slate-600" />
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
 
-        {searchQuery.trim() && filteredTips.length === 0 && (
-          <div className="text-center py-8">
-            <p className="text-muted-foreground">{t.noSearchResultsMessage}</p>
-          </div>
+        {hasQuery && filteredTips.length === 0 && (
+          <Card className="rounded-3xl border-dashed border-sky-200 bg-white/70 py-0 shadow-none dark:border-slate-700 dark:bg-slate-900/70">
+            <CardContent className="flex flex-col items-center px-6 py-10 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
+                <SearchX className="h-8 w-8" />
+              </div>
+              <h2 className="mt-4 text-base font-bold text-slate-900 dark:text-white">{t.noSearchResultsTitle}</h2>
+              <p className="mt-1.5 max-w-xs text-pretty text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {t.noSearchResultsMessage}
+              </p>
+            </CardContent>
+          </Card>
         )}
 
-        {!searchQuery.trim() && (
-          <div className="text-center py-8">
-            <p className="text-muted-foreground">{t.searchScreenSubtitle}</p>
-          </div>
+        {!hasQuery && (
+          <Card className="rounded-3xl border-dashed border-sky-200 bg-white/70 py-0 shadow-none dark:border-slate-700 dark:bg-slate-900/70">
+            <CardContent className="flex flex-col items-center px-6 py-10 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-cyan-100 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300">
+                <Sparkles className="h-8 w-8" />
+              </div>
+              <h2 className="mt-4 text-base font-bold text-slate-900 dark:text-white">{t.searchEmptyTitle}</h2>
+              <p className="mt-1.5 max-w-xs text-pretty text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {t.searchEmptyMessage}
+              </p>
+            </CardContent>
+          </Card>
         )}
-      </div>
+      </main>
     </div>
   )
 }

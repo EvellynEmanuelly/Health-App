@@ -1,11 +1,27 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useState, useEffect, type ReactNode } from "react"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { Switch } from "@/components/ui/switch"
 import { Slider } from "@/components/ui/slider"
-import { ArrowLeft, Palette, Eye, Phone, Info, ChevronRight, Volume2, Type, Contrast, Languages } from "lucide-react"
+import {
+  ArrowLeft,
+  Check,
+  ChevronRight,
+  Contrast,
+  Eye,
+  Heart,
+  Info,
+  Languages,
+  Palette,
+  Phone,
+  RotateCcw,
+  Settings,
+  Type,
+  Volume2,
+} from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { useLanguage } from "@/hooks/use-language"
 import type { Language } from "@/lib/translations"
@@ -30,6 +46,98 @@ import {
 interface SettingsScreenProps {
   onBack: () => void
   initialView?: "main" | "accessibility" | "emergency" | "about" | "language"
+}
+
+const pageClass =
+  "min-h-screen bg-gradient-to-b from-sky-50 via-slate-50 to-white dark:from-slate-950 dark:via-slate-950 dark:to-slate-900"
+const cardClass =
+  "rounded-3xl border-slate-100 bg-white py-0 shadow-sm shadow-sky-900/5 dark:border-slate-800 dark:bg-slate-900"
+const sliderClass =
+  "w-full [&_[data-slot=slider-track]]:bg-sky-100 dark:[&_[data-slot=slider-track]]:bg-slate-700 [&_[data-slot=slider-range]]:bg-sky-600 dark:[&_[data-slot=slider-range]]:bg-sky-500 [&_[data-slot=slider-thumb]]:border-sky-600 dark:[&_[data-slot=slider-thumb]]:border-sky-400 dark:[&_[data-slot=slider-thumb]]:bg-slate-900"
+
+function ScreenHeader({
+  title,
+  subtitle,
+  icon,
+  onBack,
+  backLabel,
+}: {
+  title: string
+  subtitle: string
+  icon: ReactNode
+  onBack: () => void
+  backLabel: string
+}) {
+  return (
+    <header className="relative overflow-hidden rounded-b-[2rem] bg-gradient-to-br from-sky-600 via-blue-600 to-cyan-500 px-6 pb-8 pt-8 text-white shadow-lg shadow-sky-600/20 dark:from-sky-800 dark:via-blue-900 dark:to-cyan-800">
+      <div aria-hidden="true" className="absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/10" />
+      <div aria-hidden="true" className="absolute -bottom-20 right-16 h-40 w-40 rounded-full bg-cyan-200/20" />
+      <div className="relative flex items-start justify-between gap-4">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onBack}
+          className="h-11 w-11 shrink-0 rounded-full bg-white/15 p-0 text-white ring-1 ring-white/25 hover:bg-white/25 hover:text-white"
+          aria-label={backLabel}
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 ring-1 ring-white/30 backdrop-blur">
+          {icon}
+        </div>
+      </div>
+      <div className="relative mt-5">
+        <h1 className="text-balance text-2xl font-bold leading-tight tracking-tight">{title}</h1>
+        <p className="mt-1.5 text-sm leading-snug text-sky-50/90">{subtitle}</p>
+      </div>
+    </header>
+  )
+}
+
+function SettingRow({
+  icon,
+  iconClass,
+  title,
+  description,
+  children,
+  onClick,
+}: {
+  icon: ReactNode
+  iconClass: string
+  title: string
+  description: string
+  children?: ReactNode
+  onClick?: () => void
+}) {
+  const content = (
+    <>
+      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${iconClass}`}>{icon}</div>
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px] font-semibold leading-snug text-slate-900 dark:text-white">{title}</p>
+        <p className="mt-0.5 text-pretty text-[13px] leading-snug text-slate-600 dark:text-slate-300">{description}</p>
+      </div>
+      {children}
+    </>
+  )
+  if (!onClick) return <div className="flex items-center gap-3.5 p-4">{content}</div>
+  return (
+    <div
+      className="flex cursor-pointer items-center gap-3.5 rounded-3xl p-4 transition hover:bg-sky-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:hover:bg-slate-800/70"
+      onClick={onClick}
+      role="button"
+      tabIndex={0}
+      aria-label={title}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          onClick()
+        }
+      }}
+    >
+      {content}
+      <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-300 dark:text-slate-600" />
+    </div>
+  )
 }
 
 export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenProps) {
@@ -86,190 +194,186 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
 
   if (currentView === "language") {
     const languages = [
-      { code: 'pt' as Language, name: 'Português', flag: '🇧🇷' },
-      { code: 'es' as Language, name: 'Español', flag: '🇪🇸' },
-      { code: 'en' as Language, name: 'English', flag: '🇺🇸' },
+      { code: "pt" as Language, name: "Português", flag: "🇧🇷" },
+      { code: "es" as Language, name: "Español", flag: "🇪🇸" },
+      { code: "en" as Language, name: "English", flag: "🇺🇸" },
     ]
 
     return (
-      <div className="min-h-screen bg-gradient-to-b from-primary/10 to-background">
-        <div className="bg-primary text-primary-foreground p-6 rounded-b-3xl shadow-lg">
-          <div className="flex items-center gap-3 mb-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCurrentView("main")}
-              className="text-primary-foreground hover:bg-white/20 p-2"
-              aria-label={t.back}
-            >
-              <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
-            </Button>
-            <h1 className="text-xl font-bold text-black dark:text-primary-foreground">{t.language}</h1>
-          </div>
-          <p className="text-gray-600 dark:text-primary-foreground/80 text-sm">{t.languageDescription}</p>
-        </div>
-
-        <div className="p-6 pb-32 space-y-4">
-          {languages.map((lang) => (
-            <Card
-              key={lang.code}
-              className={`cursor-pointer transition-all ${
-                language === lang.code
-                  ? "border-primary bg-primary/5"
-                  : "hover:bg-accent/50"
-              }`}
-              onClick={() => setLanguage(lang.code)}
-              role="button"
-              tabIndex={0}
-              aria-label={lang.name}
-              aria-pressed={language === lang.code}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault()
-                  setLanguage(lang.code)
-                }
-              }}
-            >
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{lang.flag}</span>
-                    <div>
-                      <p className="font-medium text-black dark:text-foreground">{lang.name}</p>
-                    </div>
+      <div className={pageClass}>
+        <ScreenHeader
+          title={t.language}
+          subtitle={t.languageDescription}
+          icon={<Languages className="h-6 w-6 text-white" />}
+          onBack={() => setCurrentView("main")}
+          backLabel={t.back}
+        />
+        <main className="space-y-3 px-5 pb-28 pt-6">
+          {languages.map((lang) => {
+            const selected = language === lang.code
+            return (
+              <Card
+                key={lang.code}
+                className={`cursor-pointer rounded-3xl py-0 shadow-sm shadow-sky-900/5 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 ${
+                  selected
+                    ? "border-sky-300 bg-sky-50 ring-1 ring-sky-300 dark:border-sky-500/50 dark:bg-sky-500/10 dark:ring-sky-500/50"
+                    : "border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900"
+                }`}
+                onClick={() => setLanguage(lang.code)}
+                role="button"
+                tabIndex={0}
+                aria-label={lang.name}
+                aria-pressed={selected}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    setLanguage(lang.code)
+                  }
+                }}
+              >
+                <CardContent className="flex items-center gap-3.5 p-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-100 text-2xl dark:bg-sky-500/15">
+                    <span aria-hidden="true">{lang.flag}</span>
                   </div>
-                  {language === lang.code && (
-                    <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center">
-                      <div className="w-2 h-2 bg-white rounded-full" />
+                  <p className="min-w-0 flex-1 text-[15px] font-semibold text-slate-900 dark:text-white">{lang.name}</p>
+                  {selected && (
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white dark:bg-sky-500">
+                      <Check className="h-4 w-4" />
                     </div>
                   )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </main>
       </div>
     )
   }
 
   if (currentView === "accessibility") {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-primary/10 to-background">
-        <div className="bg-primary text-primary-foreground p-6 rounded-b-3xl shadow-lg">
-          <div className="flex items-center gap-3 mb-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCurrentView("main")}
-              className="text-primary-foreground hover:bg-white/20 p-2"
-              aria-label={t.back}
-            >
-              <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
-            </Button>
-            <h1 className="text-xl font-bold text-black dark:text-primary-foreground">{t.accessibilityTitle}</h1>
-          </div>
-          <p className="text-gray-600 dark:text-primary-foreground/80 text-sm">{t.accessibilitySubtitle}</p>
-        </div>
-
-        <div className="p-6 pb-32 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-black dark:text-foreground">
-                <Type className="w-5 h-5" />
-                {t.fontSize}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <Slider value={fontSize} onValueChange={setFontSize} max={FONT_SIZE_MAX} min={FONT_SIZE_MIN} step={1} className="w-full" aria-label={t.fontSize} />
-                <p className="text-sm text-gray-600 dark:text-gray-400">{t.currentSize}: {fontSize[0]}px</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-black dark:text-foreground">
-                <Contrast className="w-5 h-5" />
-                {t.brightness}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <Slider
-                  value={contrast}
-                  onValueChange={setContrast}
-                  max={BRIGHTNESS_MAX}
-                  min={BRIGHTNESS_MIN}
-                  step={10}
-                  className="w-full"
-                  aria-label={t.brightness}
-                />
-                <p className="text-sm text-gray-600 dark:text-gray-400">{t.brightnessValue}: {contrast[0]}%</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Volume2 className="w-5 h-5" />
-                  <div>
-                    <p className="font-medium text-black dark:text-foreground">{t.voiceReading}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">{t.voiceReadingDescription}</p>
+      <div className={pageClass}>
+        <ScreenHeader
+          title={t.accessibilityTitle}
+          subtitle={t.accessibilitySubtitle}
+          icon={<Eye className="h-6 w-6 text-white" />}
+          onBack={() => setCurrentView("main")}
+          backLabel={t.back}
+        />
+        <main className="space-y-4 px-5 pb-28 pt-6">
+          <Card className={cardClass}>
+            <CardContent className="divide-y divide-slate-100 p-0 dark:divide-slate-800">
+              <section className="p-5" aria-label={t.fontSize}>
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300">
+                    <Type className="h-6 w-6" />
                   </div>
+                  <h2 className="min-w-0 flex-1 text-[15px] font-semibold text-slate-900 dark:text-white">{t.fontSize}</h2>
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
+                  >
+                    {fontSize[0]}px
+                  </Badge>
                 </div>
-                <Switch checked={voiceEnabled} onCheckedChange={setVoiceEnabled} aria-label={t.voiceReading} />
-              </div>
+                <div className="mt-4 px-1">
+                  <Slider
+                    value={fontSize}
+                    onValueChange={setFontSize}
+                    max={FONT_SIZE_MAX}
+                    min={FONT_SIZE_MIN}
+                    step={1}
+                    className={sliderClass}
+                    aria-label={t.fontSize}
+                  />
+                </div>
+                <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">
+                  {t.currentSize}: {fontSize[0]}px
+                </p>
+              </section>
+
+              <section className="p-5" aria-label={t.brightness}>
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">
+                    <Contrast className="h-6 w-6" />
+                  </div>
+                  <h2 className="min-w-0 flex-1 text-[15px] font-semibold text-slate-900 dark:text-white">{t.brightness}</h2>
+                  <Badge
+                    variant="secondary"
+                    className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
+                  >
+                    {contrast[0]}%
+                  </Badge>
+                </div>
+                <div className="mt-4 px-1">
+                  <Slider
+                    value={contrast}
+                    onValueChange={setContrast}
+                    max={BRIGHTNESS_MAX}
+                    min={BRIGHTNESS_MIN}
+                    step={10}
+                    className={sliderClass}
+                    aria-label={t.brightness}
+                  />
+                </div>
+                <p className="mt-2 text-[13px] text-slate-500 dark:text-slate-400">
+                  {t.brightnessValue}: {contrast[0]}%
+                </p>
+              </section>
+
+              <section className="flex items-center gap-3.5 p-5" aria-label={t.voiceReading}>
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
+                  <Volume2 className="h-6 w-6" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-[15px] font-semibold leading-snug text-slate-900 dark:text-white">{t.voiceReading}</h2>
+                  <p className="mt-0.5 text-pretty text-[13px] leading-snug text-slate-600 dark:text-slate-300">
+                    {t.voiceReadingDescription}
+                  </p>
+                </div>
+                <Switch
+                  checked={voiceEnabled}
+                  onCheckedChange={setVoiceEnabled}
+                  aria-label={t.voiceReading}
+                  className="data-[state=checked]:bg-sky-600 dark:data-[state=checked]:bg-sky-500"
+                />
+              </section>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardContent className="pt-6">
-              <div className="space-y-4">
-                <Button 
-                  onClick={() => {
-                    setFontSize([FONT_SIZE_DEFAULT])
-                    setContrast([BRIGHTNESS_DEFAULT])
-                    setVoiceEnabled(false)
-                  }}
-                  variant="outline" 
-                  className="w-full bg-gray-50 hover:bg-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600 dark:border-gray-600 dark:text-gray-300"
-                >
-                  {t.restoreDefaults}
-                </Button>
-                <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-                  {t.voiceTip}
-                </p>
-              </div>
+          <Card className={cardClass}>
+            <CardContent className="space-y-3 p-5">
+              <Button
+                onClick={() => {
+                  setFontSize([FONT_SIZE_DEFAULT])
+                  setContrast([BRIGHTNESS_DEFAULT])
+                  setVoiceEnabled(false)
+                }}
+                variant="outline"
+                className="h-12 w-full rounded-full border-sky-200 bg-sky-50 font-semibold text-sky-700 hover:bg-sky-100 hover:text-sky-800 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-800 dark:text-sky-300 dark:hover:bg-slate-700 dark:hover:text-sky-200"
+              >
+                <RotateCcw className="mr-2 h-4 w-4" />
+                {t.restoreDefaults}
+              </Button>
+              <p className="text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t.voiceTip}</p>
             </CardContent>
           </Card>
-        </div>
+        </main>
       </div>
     )
   }
 
   if (currentView === "emergency") {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-primary/10 to-background">
-        <div className="bg-primary text-primary-foreground p-6 rounded-b-3xl shadow-lg">
-          <div className="flex items-center gap-3 mb-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => (initialView === "emergency" ? onBack() : setCurrentView("main"))}
-              className="text-primary-foreground hover:bg-white/20 p-2"
-              aria-label={t.back}
-            >
-              <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
-            </Button>
-            <h1 className="text-xl font-bold text-black dark:text-primary-foreground">{t.emergencyNumbersTitle}</h1>
-          </div>
-          <p className="text-gray-600 dark:text-primary-foreground/80 text-sm">{t.emergencyNumbersDescription}</p>
-        </div>
-
-        <div className="p-6 pb-32 space-y-4">
+      <div className={pageClass}>
+        <ScreenHeader
+          title={t.emergencyNumbersTitle}
+          subtitle={t.emergencyNumbersDescription}
+          icon={<Phone className="h-6 w-6 text-white" />}
+          onBack={() => (initialView === "emergency" ? onBack() : setCurrentView("main"))}
+          backLabel={t.back}
+        />
+        <main className="space-y-3 px-5 pb-28 pt-6">
           {[
             { name: t.samu, number: "192", description: t.samuDescription },
             { name: t.firefighters, number: "193", description: t.firefightersDescription },
@@ -281,224 +385,172 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
               number: "0800 722 6001",
               description: t.toxicologyCenterDescription,
             },
-          ].map((contact, index) => (
-            <Card key={index}>
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-bold text-lg text-black dark:text-foreground">{contact.name}</p>
-                    <p className="text-2xl font-bold text-primary">{contact.number}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">{contact.description}</p>
-                  </div>
-                  <Button size="sm" className="bg-green-600 hover:bg-green-700" asChild>
-                    <a href={`tel:${contact.number.replace(/\s/g, "")}`} aria-label={`${contact.name}: ${contact.number}`}>
-                      <Phone className="w-4 h-4" />
-                    </a>
-                  </Button>
+          ].map((contact) => (
+            <Card key={contact.number} className={cardClass}>
+              <CardContent className="flex items-center gap-3.5 p-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-300">
+                  <Phone className="h-6 w-6" />
                 </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-bold leading-snug text-slate-900 dark:text-white">{contact.name}</p>
+                  <p className="text-xl font-bold leading-tight tracking-tight text-red-600 dark:text-red-400">
+                    {contact.number}
+                  </p>
+                  <p className="mt-0.5 text-pretty text-[13px] leading-snug text-slate-600 dark:text-slate-300">
+                    {contact.description}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  className="h-12 w-12 shrink-0 rounded-full bg-green-600 p-0 text-white shadow-md shadow-green-600/25 hover:bg-green-700 focus-visible:ring-green-600 dark:bg-green-500 dark:hover:bg-green-400"
+                  asChild
+                >
+                  <a href={`tel:${contact.number.replace(/\s/g, "")}`} aria-label={`${contact.name}: ${contact.number}`}>
+                    <Phone className="h-5 w-5" />
+                  </a>
+                </Button>
               </CardContent>
             </Card>
           ))}
-        </div>
+        </main>
       </div>
     )
   }
 
   if (currentView === "about") {
+    const sections = [
+      { title: t.extensionProject, description: t.extensionProjectDescription },
+      { title: t.developmentTeam, description: t.developmentTeamDescription },
+      { title: t.objective, description: t.objectiveDescription },
+      { title: t.credits, description: t.creditsDescription },
+    ]
     return (
-      <div className="min-h-screen bg-gradient-to-b from-primary/10 to-background">
-        <div className="bg-primary text-primary-foreground p-6 rounded-b-3xl shadow-lg">
-          <div className="flex items-center gap-3 mb-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCurrentView("main")}
-              className="text-primary-foreground hover:bg-white/20 p-2"
-              aria-label={t.back}
-            >
-              <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
-            </Button>
-            <h1 className="text-xl font-bold text-black dark:text-primary-foreground">{t.aboutTitle}</h1>
-          </div>
-          <p className="text-gray-600 dark:text-primary-foreground/80 text-sm">{t.aboutSubtitle}</p>
-        </div>
-
-        <div className="p-6 pb-32 space-y-6">
-          <Card>
-            <CardContent className="pt-6 space-y-4">
-              <div>
-                <p className="font-bold text-lg text-black dark:text-foreground">{t.appTitle}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">{t.appSubtitle}</p>
+      <div className={pageClass}>
+        <ScreenHeader
+          title={t.aboutTitle}
+          subtitle={t.aboutSubtitle}
+          icon={<Info className="h-6 w-6 text-white" />}
+          onBack={() => setCurrentView("main")}
+          backLabel={t.back}
+        />
+        <main className="px-5 pb-28 pt-6">
+          <Card className={cardClass}>
+            <CardContent className="p-0">
+              <div className="flex flex-col items-center px-6 pb-5 pt-7 text-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-sky-600 via-blue-600 to-cyan-500 text-white shadow-lg shadow-sky-600/25 dark:from-sky-700 dark:via-blue-800 dark:to-cyan-700">
+                  <Heart className="h-8 w-8 fill-white/20" />
+                </div>
+                <p className="mt-4 text-lg font-bold tracking-tight text-slate-900 dark:text-white">{t.appTitle}</p>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{t.appSubtitle}</p>
+                <Badge
+                  variant="secondary"
+                  className="mt-3 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
+                >
+                  {t.version} 1.1.0
+                </Badge>
               </div>
-              <div>
-                <p className="font-medium text-black dark:text-foreground">{t.version}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">1.1.0</p>
-              </div>
-              <div>
-                <p className="font-medium text-black dark:text-foreground">{t.extensionProject}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {t.extensionProjectDescription}
-                </p>
-              </div>
-              <div>
-                <p className="font-medium text-black dark:text-foreground">{t.developmentTeam}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {t.developmentTeamDescription}
-                </p>
-              </div>
-              <div>
-                <p className="font-medium text-black dark:text-foreground">{t.objective}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {t.objectiveDescription}
-                </p>
-              </div>
-              <div>
-                <p className="font-medium text-black dark:text-foreground">{t.credits}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {t.creditsDescription}
-                </p>
+              <div className="divide-y divide-slate-100 border-t border-slate-100 dark:divide-slate-800 dark:border-slate-800">
+                {sections.map((section) => (
+                  <section key={section.title} className="px-6 py-4">
+                    <h2 className="text-[15px] font-semibold text-slate-900 dark:text-white">{section.title}</h2>
+                    <p className="mt-1 text-pretty text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                      {section.description}
+                    </p>
+                  </section>
+                ))}
               </div>
             </CardContent>
           </Card>
-        </div>
+        </main>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-primary/10 to-background">
-      <div className="bg-primary text-primary-foreground p-6 rounded-b-3xl shadow-lg">
-        <div className="flex items-center gap-3 mb-2">
-          <Button variant="ghost" size="sm" onClick={onBack} className="text-primary-foreground hover:bg-white/20 p-2" aria-label={t.back}>
-            <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
-          </Button>
-          <h1 className="text-xl font-bold text-black dark:text-primary-foreground">{t.settingsTitle}</h1>
-        </div>
-        <p className="text-gray-600 dark:text-primary-foreground/80 text-sm">{t.settingsSubtitle}</p>
-      </div>
-
-      <div className="p-4 pb-32 space-y-4">
-        {/* Theme Settings */}
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Palette className="w-5 h-5 text-muted-foreground" />
-                <div>
-                  <p className="font-medium text-black dark:text-foreground">{t.theme}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{t.themeDescription}</p>
-                </div>
+    <div className={pageClass}>
+      <ScreenHeader
+        title={t.settingsTitle}
+        subtitle={t.settingsSubtitle}
+        icon={<Settings className="h-6 w-6 text-white" />}
+        onBack={onBack}
+        backLabel={t.back}
+      />
+      <main className="space-y-4 px-5 pb-28 pt-6">
+        <Card className={cardClass}>
+          <CardContent className="divide-y divide-slate-100 p-0 dark:divide-slate-800">
+            <SettingRow
+              icon={<Palette className="h-6 w-6" />}
+              iconClass="bg-violet-100 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300"
+              title={t.theme}
+              description={t.themeDescription}
+            >
+              <div className="shrink-0 rounded-full bg-sky-50 ring-1 ring-sky-100 dark:bg-slate-800 dark:ring-slate-700 [&_button]:h-11 [&_button]:w-11 [&_button]:rounded-full">
+                <ThemeToggle />
               </div>
-              <ThemeToggle />
+            </SettingRow>
+            <SettingRow
+              icon={<Languages className="h-6 w-6" />}
+              iconClass="bg-cyan-100 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300"
+              title={t.language}
+              description={t.languageDescription}
+              onClick={() => setCurrentView("language")}
+            />
+          </CardContent>
+        </Card>
+
+        <Card className={cardClass}>
+          <CardContent className="p-0">
+            <SettingRow
+              icon={<Eye className="h-6 w-6" />}
+              iconClass="bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300"
+              title={t.accessibility}
+              description={t.accessibilityDescription}
+              onClick={() => setCurrentView("accessibility")}
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="rounded-3xl border-0 bg-gradient-to-r from-red-500 to-rose-500 py-0 text-white shadow-lg shadow-red-500/20 dark:from-red-600 dark:to-rose-600">
+          <CardContent className="p-0">
+            <div
+              className="flex cursor-pointer items-center gap-3.5 rounded-3xl p-4 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              onClick={() => setCurrentView("emergency")}
+              role="button"
+              tabIndex={0}
+              aria-label={t.emergencyNumbersTitle}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  setCurrentView("emergency")
+                }
+              }}
+            >
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30">
+                <Phone className="h-6 w-6" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[15px] font-bold leading-snug">{t.emergencyNumbersTitle}</p>
+                <p className="mt-0.5 text-pretty text-[13px] leading-snug text-red-50">{t.emergencyNumbersDescription}</p>
+              </div>
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15">
+                <ChevronRight className="h-5 w-5" />
+              </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Accessibility */}
-        <Card
-          className="cursor-pointer hover:bg-accent/50 transition-colors"
-          onClick={() => setCurrentView("accessibility")}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              setCurrentView("accessibility")
-            }
-          }}
-        >
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Eye className="w-5 h-5 text-muted-foreground" />
-                <div>
-                  <p className="font-medium text-black dark:text-foreground">{t.accessibility}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{t.accessibilityDescription}</p>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </div>
+        <Card className={cardClass}>
+          <CardContent className="p-0">
+            <SettingRow
+              icon={<Info className="h-6 w-6" />}
+              iconClass="bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
+              title={t.aboutApp}
+              description={t.aboutAppDescription}
+              onClick={() => setCurrentView("about")}
+            />
           </CardContent>
         </Card>
-
-        {/* Language */}
-        <Card
-          className="cursor-pointer hover:bg-accent/50 transition-colors"
-          onClick={() => setCurrentView("language")}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              setCurrentView("language")
-            }
-          }}
-        >
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Languages className="w-5 h-5 text-muted-foreground" />
-                <div>
-                  <p className="font-medium text-black dark:text-foreground">{t.language}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{t.languageDescription}</p>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Emergency Numbers */}
-        <Card
-          className="cursor-pointer hover:bg-accent/50 transition-colors"
-          onClick={() => setCurrentView("emergency")}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              setCurrentView("emergency")
-            }
-          }}
-        >
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Phone className="w-5 h-5 text-muted-foreground" />
-                <div>
-                  <p className="font-medium text-black dark:text-foreground">{t.emergencyNumbersTitle}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{t.emergencyNumbersDescription}</p>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* About App */}
-        <Card className="cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => setCurrentView("about")}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault()
-              setCurrentView("about")
-            }
-          }}>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Info className="w-5 h-5 text-muted-foreground" />
-                <div>
-                  <p className="font-medium text-black dark:text-foreground">{t.aboutApp}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{t.aboutAppDescription}</p>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-muted-foreground" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      </main>
     </div>
   )
 }
