@@ -61,13 +61,22 @@ export function getTranslatedTips(language: Language): Tip[] {
   return allTips.map(tip => getTranslatedTip(tip, language))
 }
 
+function normalize(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+}
+
 export function searchTranslatedTips(query: string, language: Language): Tip[] {
+  const normalizedQuery = normalize(query)
+  if (!normalizedQuery) return []
   const translatedTips = getTranslatedTips(language)
-  const lowerQuery = query.toLowerCase()
-  
-  return translatedTips.filter(tip => 
-    tip.title.toLowerCase().includes(lowerQuery) ||
-    tip.description.toLowerCase().includes(lowerQuery) ||
-    tip.content.toLowerCase().includes(lowerQuery)
+
+  return translatedTips.filter(tip =>
+    normalize(tip.title).includes(normalizedQuery) ||
+    normalize(tip.description).includes(normalizedQuery) ||
+    normalize(tip.content).includes(normalizedQuery)
   )
 }

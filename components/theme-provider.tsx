@@ -13,11 +13,13 @@ type ThemeProviderProps = {
 
 type ThemeProviderState = {
   theme: Theme
+  resolvedTheme: "dark" | "light"
   setTheme: (theme: Theme) => void
 }
 
 const initialState: ThemeProviderState = {
   theme: "system",
+  resolvedTheme: "light",
   setTheme: () => null,
 }
 
@@ -30,15 +32,19 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(defaultTheme)
+  const [resolvedTheme, setResolvedTheme] = useState<"dark" | "light">("light")
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     setMounted(true)
-    if (typeof window !== "undefined") {
-      const savedTheme = localStorage.getItem(storageKey) as Theme
-      if (savedTheme) {
+    try {
+      const savedTheme = localStorage.getItem(storageKey)
+      // Validate: an unknown saved value must not become a random CSS class.
+      if (savedTheme === "dark" || savedTheme === "light" || savedTheme === "system") {
         setTheme(savedTheme)
       }
+    } catch {
+      // Storage unavailable: keep the default theme.
     }
   }, [storageKey])
 
@@ -46,24 +52,31 @@ export function ThemeProvider({
     if (!mounted) return
 
     const root = window.document.documentElement
+    const media = window.matchMedia("(prefers-color-scheme: dark)")
 
-    root.classList.remove("light", "dark")
-
-    if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-
-      root.classList.add(systemTheme)
-      return
+    const apply = () => {
+      const resolved = theme === "system" ? (media.matches ? "dark" : "light") : theme
+      root.classList.remove("light", "dark")
+      root.classList.add(resolved)
+      setResolvedTheme(resolved)
     }
+    apply()
 
-    root.classList.add(theme)
+    // Follow OS theme changes while in "system" mode.
+    if (theme === "system") {
+      media.addEventListener("change", apply)
+      return () => media.removeEventListener("change", apply)
+    }
   }, [theme, mounted])
 
   const value = {
     theme,
+    resolvedTheme,
     setTheme: (theme: Theme) => {
-      if (typeof window !== "undefined") {
+      try {
         localStorage.setItem(storageKey, theme)
+      } catch {
+        // Storage unavailable: theme just won't persist.
       }
       setTheme(theme)
     },

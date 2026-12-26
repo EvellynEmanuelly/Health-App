@@ -109,6 +109,8 @@ export interface Translation {
   
   // Common
   back: string
+  result: string
+  results: string
   loading: string
   error: string
   noResults: string
@@ -229,6 +231,8 @@ export const translations: Record<Language, Translation> = {
     
     // Common
     back: "Voltar",
+    result: "resultado",
+    results: "resultados",
     loading: "Carregando...",
     error: "Erro",
     noResults: "Nenhum resultado",
@@ -348,6 +352,8 @@ export const translations: Record<Language, Translation> = {
     
     // Common
     back: "Volver",
+    result: "resultado",
+    results: "resultados",
     loading: "Cargando...",
     error: "Error",
     noResults: "Sin resultados",
@@ -467,6 +473,8 @@ export const translations: Record<Language, Translation> = {
     
     // Common
     back: "Back",
+    result: "result",
+    results: "results",
     loading: "Loading...",
     error: "Error",
     noResults: "No results",

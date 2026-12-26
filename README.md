@@ -1,53 +1,82 @@
-# Heath-App
+# Heath-App — Guia de Saúde Básica
 
-Um aplicativo de saúde desenvolvido com Next.js, React e TypeScript.
+Aplicativo web de saúde básica e primeiros socorros, pensado para celular:
+conteúdo organizado por categorias, busca, favoritos e acessibilidade, sem
+precisar de cadastro nem de servidor — tudo roda no navegador.
+
+**▶ Rodando dentro do portfólio:** https://evellynemanuelly.github.io/projetos/heath-app/
+
+> **Aviso:** o conteúdo é informativo e **não substitui atendimento médico**.
+> Em emergência, ligue **192** (SAMU), **193** (Bombeiros) ou **190** (Polícia Militar).
 
 ## Funcionalidades
 
-- Interface moderna e responsiva
-- Navegação por categorias de saúde
-- Sistema de favoritos
-- Busca de conteúdo
-- Suporte a temas (claro/escuro)
-- Multilíngue
+- **9 categorias e 26 dicas** de saúde (primeiros socorros, doenças comuns,
+  saúde mental, COVID-19, nutrição, atividade física, saúde da mulher, da
+  criança e do idoso, entre outras), cada uma com instruções passo a passo e
+  sinais de alerta.
+- **Busca** nas dicas, ignorando acentos (buscar "engasgo" ou "queimadura"
+  funciona com ou sem acento).
+- **Favoritos** salvos no aparelho (localStorage), sem conta.
+- **Números de emergência** com botão de ligar (SAMU 192, Bombeiros 193,
+  Polícia Militar 190, Polícia Civil 197, Defesa Civil 199 e Centro de
+  Toxicologia 0800 722 6001).
+- **Multilíngue:** português, espanhol e inglês.
+- **Tema claro/escuro**, seguindo o sistema ou a escolha da pessoa.
+- **Acessibilidade:** tamanho da fonte, brilho da tela e leitura por voz
+  (dois toques/cliques em um texto para ouvir), aplicados desde a abertura
+  do app e salvos no aparelho.
 
-## Tecnologias Utilizadas
+## Tecnologias
 
-- Next.js 14
-- React
-- TypeScript
-- Tailwind CSS
-- Shadcn/ui
-- PNPM
+- Next.js 14 (App Router) + React 18 + TypeScript
+- Tailwind CSS 4 + componentes shadcn/ui (Radix UI)
+- Lucide (ícones) e Geist (fonte)
 
-## Como executar
+Sem backend, sem banco de dados e sem rastreamento: as preferências ficam
+apenas no localStorage do navegador.
 
-1. Clone o repositório:
+## Como rodar
+
+Pré-requisito: Node.js 18.17 ou mais novo.
+
 ```bash
-git clone https://github.com/EvellynEmanuelly/Heath-App.git
+npm install
+npm run dev
 ```
 
-2. Instale as dependências:
+Abra http://localhost:3000 no navegador.
+
+Para produção:
+
 ```bash
-pnpm install
+npm run build
+npm start
 ```
 
-3. Execute o projeto:
-```bash
-pnpm dev
-```
+Verificação de tipos: `npm run typecheck`.
 
-4. Abra [http://localhost:3000](http://localhost:3000) no seu navegador.
+## Estrutura
 
-## Estrutura do Projeto
+- `app/` — layout raiz, página principal (navegação entre telas) e estilos globais
+- `components/` — telas (início, categorias, categoria, detalhe, busca,
+  favoritos, configurações), barra de navegação inferior e tema
+- `components/ui/` — componentes de interface usados pelo app
+- `data/health-data.tsx` — categorias e dicas de saúde
+- `lib/` — traduções, dados traduzidos/busca e preferências de acessibilidade
+- `hooks/use-language.tsx` — idioma atual (contexto)
+- `types/health.ts` — tipos compartilhados
 
-- `app/` - Páginas e layouts do Next.js
-- `components/` - Componentes React reutilizáveis
-- `data/` - Dados e configurações da aplicação
-- `hooks/` - Custom hooks
-- `lib/` - Utilitários e configurações
-- `types/` - Definições de tipos TypeScript
+## Segurança
 
-## Contribuição
+- Headers de segurança (CSP, `X-Content-Type-Options`, `Referrer-Policy`,
+  `Permissions-Policy` e `frame-ancestors 'self'`) definidos em
+  `next.config.mjs` quando servido pelo Next.js.
+- Dados lidos do localStorage são validados antes do uso.
+- Nenhum HTML é injetado dinamicamente (`dangerouslySetInnerHTML` não é usado).
 
-Sinta-se à vontade para contribuir com este projeto!
+## Versão
+
+1.1.0 — limpeza da base (componentes e dependências não usados removidos),
+atualização do Next.js para a última 14.2.x corrigida, correções de navegação,
+acessibilidade e validação de dados salvos.

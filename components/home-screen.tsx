@@ -57,12 +57,13 @@ export function HomeScreen({
               size="sm"
               onClick={onSettingsClick}
               className="text-primary-foreground hover:bg-white/20 p-2"
+              aria-label={t.settings}
             >
               <Settings className="w-5 h-5 text-black dark:text-primary-foreground" />
             </Button>
           </div>
         </div>
-        <p className="text-gray-500 dark:text-primary-foreground/80 text-sm">{t.appSubtitle}</p>
+        <p className="text-gray-700 dark:text-primary-foreground/80 text-sm">{t.appSubtitle}</p>
       </div>
 
       {/* Search Field */}
@@ -73,6 +74,13 @@ export function HomeScreen({
             className="pl-12 pr-4 bg-gray-200 dark:bg-gray-600 border border-gray-300 dark:border-gray-600 shadow-sm cursor-pointer rounded-lg h-12 w-full text-black dark:text-white"
             readOnly
             onClick={onSearchClick}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                onSearchClick?.()
+              }
+            }}
+            aria-label={t.search}
           />
           <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-600 dark:text-gray-300 pointer-events-none" />
         </div>
@@ -84,6 +92,15 @@ export function HomeScreen({
           <Card
             className="bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800 cursor-pointer hover:bg-red-100 dark:hover:bg-red-950/30 transition-colors"
             onClick={onEmergencyClick}
+            role="button"
+            tabIndex={0}
+            aria-label={t.emergencyNumbers}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                onEmergencyClick?.()
+              }
+            }}
           >
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
@@ -118,7 +135,7 @@ export function HomeScreen({
                     >
                       {category.icon}
                     </div>
-                    <div className="flex-1 text-left">
+                    <div className="flex-1 min-w-0 text-left">
                       <h3 className="font-medium text-sm text-black dark:text-foreground">{category.title}</h3>
                       <p className="text-xs text-muted-foreground">{category.description}</p>
                     </div>
@@ -150,10 +167,19 @@ export function HomeScreen({
                 key={tip.id}
                 className="cursor-pointer hover:shadow-md transition-all"
                 onClick={() => onTipSelect(tip)}
+                role="button"
+                tabIndex={0}
+                aria-label={tip.title}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    onTipSelect(tip)
+                  }
+                }}
               >
                 <CardContent className="p-4 flex items-center gap-3">
                   <div className={`${categoryData.color} p-2 rounded-lg flex-shrink-0`}>{tip.icon}</div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <h4 className="font-medium text-sm text-black dark:text-foreground">{tip.title}</h4>
                     <p className="text-xs text-muted-foreground text-pretty">{tip.description}</p>
                   </div>
@@ -164,7 +190,9 @@ export function HomeScreen({
                       e.stopPropagation()
                       onToggleFavorite(tip.id)
                     }}
-                    className="text-muted-foreground hover:text-primary"
+                    className="text-muted-foreground hover:text-primary flex-shrink-0"
+                    aria-label={t.favorites}
+                    aria-pressed={favorites.includes(tip.id)}
                   >
                     <Star className={`w-4 h-4 ${favorites.includes(tip.id) ? "fill-current text-primary" : ""}`} />
                   </Button>

@@ -32,7 +32,7 @@ export function FavoritesScreen({ favorites, onTipSelect, onToggleFavorite }: Fa
             </div>
           </div>
         </div>
-        <p className="text-gray-500 dark:text-primary-foreground/80 text-sm">{t.favoritesScreenSubtitle}</p>
+        <p className="text-gray-700 dark:text-primary-foreground/80 text-sm">{t.favoritesScreenSubtitle}</p>
       </div>
 
       {/* Favorites List */}
@@ -45,11 +45,20 @@ export function FavoritesScreen({ favorites, onTipSelect, onToggleFavorite }: Fa
                 key={tip.id}
                 className="cursor-pointer hover:shadow-lg transition-all"
                 onClick={() => onTipSelect(tip)}
+                role="button"
+                tabIndex={0}
+                aria-label={tip.title}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    onTipSelect(tip)
+                  }
+                }}
               >
                 <CardContent className="p-4">
                   <div className="flex items-start gap-4">
                     <div className={`${categoryData.color} p-3 rounded-lg flex-shrink-0`}>{tip.icon}</div>
-                    <div className="flex-1">
+                    <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between">
                         <div>
                           <h3 className="font-semibold text-base mb-1 text-black dark:text-foreground">{tip.title}</h3>
@@ -62,7 +71,9 @@ export function FavoritesScreen({ favorites, onTipSelect, onToggleFavorite }: Fa
                             e.stopPropagation()
                             onToggleFavorite(tip.id)
                           }}
-                          className="text-primary hover:text-muted-foreground"
+                          className="text-primary hover:text-muted-foreground flex-shrink-0"
+                          aria-label={t.favorites}
+                          aria-pressed={true}
                         >
                           <Star className="w-4 h-4 fill-current" />
                         </Button>

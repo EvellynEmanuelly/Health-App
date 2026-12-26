@@ -14,7 +14,7 @@ export function BottomNavigation({ currentScreen, onScreenChange }: BottomNaviga
   const { t } = useLanguage()
   
   return (
-    <div className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-card border-t border-border">
+    <nav aria-label="Navegação principal" className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-card border-t border-border pb-[env(safe-area-inset-bottom)] z-10">
       <div className="flex items-center justify-around py-3 px-6">
         <Button
           variant={currentScreen === "home" ? "default" : "ghost"}
@@ -27,12 +27,9 @@ export function BottomNavigation({ currentScreen, onScreenChange }: BottomNaviga
         </Button>
 
         <Button
-          variant={currentScreen === "categories-list" ? "default" : "ghost"}
+          variant={currentScreen === "categories-list" || currentScreen === "category" ? "default" : "ghost"}
           size="sm"
-          onClick={() => {
-            console.log("[v0] Categories button clicked, navigating to categories-list")
-            onScreenChange("categories-list")
-          }}
+          onClick={() => onScreenChange("categories-list")}
           className="flex flex-col items-center gap-1 h-auto py-2"
         >
           <Grid3X3 className="w-4 h-4 text-black dark:text-current" />
@@ -59,6 +56,6 @@ export function BottomNavigation({ currentScreen, onScreenChange }: BottomNaviga
           <span className="text-xs text-black dark:text-current">{t.favorites}</span>
         </Button>
       </div>
-    </div>
+    </nav>
   )
 }

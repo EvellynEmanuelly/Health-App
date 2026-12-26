@@ -15,7 +15,7 @@ interface CategoryScreenProps {
 }
 
 export function CategoryScreen({ category, onBack, onTipSelect, favorites, onToggleFavorite }: CategoryScreenProps) {
-  const { language } = useLanguage()
+  const { language, t } = useLanguage()
   const categoryData = getTranslatedCategory(category, language)
 
   if (!categoryData) return null
@@ -24,14 +24,14 @@ export function CategoryScreen({ category, onBack, onTipSelect, favorites, onTog
     <div className="min-h-screen bg-gradient-to-b from-primary/10 to-background">
       {/* Header */}
       <div className="bg-primary text-primary-foreground pr-4 py-6 flex items-center rounded-b-3xl shadow-lg">
-        <Button variant="ghost" size="sm" onClick={onBack} className="text-primary-foreground hover:bg-white/20 p-2">
-          <ArrowLeft className="w-5 h-5 text-black" />
+        <Button variant="ghost" size="sm" onClick={onBack} className="text-primary-foreground hover:bg-white/20 p-2" aria-label={t.back}>
+          <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
         </Button>
         <div className="flex items-center gap-3 ml-1">
           <div className={`p-2 rounded-full ${categoryData.color}`}>{categoryData.icon}</div>
           <div>
-            <h1 className="text-lg font-bold text-black">{categoryData.title}</h1>
-            <p className="text-gray-600 text-sm">{categoryData.description}</p>
+            <h1 className="text-lg font-bold text-black dark:text-primary-foreground">{categoryData.title}</h1>
+            <p className="text-gray-700 dark:text-primary-foreground/80 text-sm">{categoryData.description}</p>
           </div>
         </div>
       </div>
@@ -40,11 +40,19 @@ export function CategoryScreen({ category, onBack, onTipSelect, favorites, onTog
       <div className="pl-4 pr-4 py-6 space-y-4 pb-24">
         <div className="grid grid-cols-1 gap-3">
           {categoryData.tips.map((tip: Tip) => (
-            <Button
+            <div
               key={tip.id}
-              variant="outline"
-              className="h-auto p-4 justify-start bg-card/80 backdrop-blur-sm hover:bg-card/90 border-0 shadow-sm"
+              role="button"
+              tabIndex={0}
+              aria-label={tip.title}
+              className="h-auto p-4 bg-card/80 backdrop-blur-sm hover:bg-card/90 border-0 shadow-sm rounded-md cursor-pointer"
               onClick={() => onTipSelect(tip)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  onTipSelect(tip)
+                }
+              }}
             >
               <div className="flex items-center gap-4 w-full">
                 <div
@@ -52,7 +60,7 @@ export function CategoryScreen({ category, onBack, onTipSelect, favorites, onTog
                 >
                   {tip.icon}
                 </div>
-                <div className="flex-1 text-left">
+                <div className="flex-1 min-w-0 text-left">
                   <h3 className="font-medium text-base text-black dark:text-foreground">{tip.title}</h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400 text-pretty">{tip.description}</p>
                 </div>
@@ -64,11 +72,13 @@ export function CategoryScreen({ category, onBack, onTipSelect, favorites, onTog
                     onToggleFavorite(tip.id)
                   }}
                   className="text-muted-foreground hover:text-primary flex-shrink-0 p-1"
+                  aria-label={t.favorites}
+                  aria-pressed={favorites.includes(tip.id)}
                 >
                   <Star className={`w-5 h-5 ${favorites.includes(tip.id) ? "fill-current text-primary" : ""}`} />
                 </Button>
               </div>
-            </Button>
+            </div>
           ))}
         </div>
       </div>

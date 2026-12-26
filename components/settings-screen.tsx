@@ -9,6 +9,23 @@ import { ArrowLeft, Palette, Eye, Phone, Info, ChevronRight, Volume2, Type, Cont
 import { ThemeToggle } from "@/components/theme-toggle"
 import { useLanguage } from "@/hooks/use-language"
 import type { Language } from "@/lib/translations"
+import {
+  BRIGHTNESS_DEFAULT,
+  BRIGHTNESS_KEY,
+  BRIGHTNESS_MAX,
+  BRIGHTNESS_MIN,
+  FONT_SIZE_DEFAULT,
+  FONT_SIZE_KEY,
+  FONT_SIZE_MAX,
+  FONT_SIZE_MIN,
+  VOICE_KEY,
+  applyBrightness,
+  applyFontSize,
+  notifyAccessibilityChange,
+  readBrightness,
+  readFontSize,
+  readVoiceEnabled,
+} from "@/lib/accessibility"
 
 interface SettingsScreenProps {
   onBack: () => void
@@ -23,97 +40,49 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
     setCurrentView(initialView)
   }, [initialView])
 
-  const [fontSize, setFontSize] = useState([16])
-  const [contrast, setContrast] = useState([100]) // Mudança: padrão 100% (brilho normal)
+  const [fontSize, setFontSize] = useState([FONT_SIZE_DEFAULT])
+  const [contrast, setContrast] = useState([BRIGHTNESS_DEFAULT])
   const [voiceEnabled, setVoiceEnabled] = useState(false)
-  const [offlineMode, setOfflineMode] = useState(true)
+  const [loaded, setLoaded] = useState(false)
 
-  // Carregar configurações salvas ao montar o componente
+  // Load saved settings (validated and clamped) and apply them right away,
+  // including brightness, which previously was only applied on slider change.
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const savedFontSize = localStorage.getItem("accessibility-font-size")
-      const savedContrast = localStorage.getItem("accessibility-contrast")
-      const savedVoice = localStorage.getItem("accessibility-voice")
-      
-      if (savedFontSize) setFontSize([parseInt(savedFontSize)])
-      if (savedContrast) setContrast([parseInt(savedContrast)])
-      if (savedVoice) setVoiceEnabled(JSON.parse(savedVoice))
-    }
+    const savedFontSize = readFontSize()
+    const savedBrightness = readBrightness()
+    setFontSize([savedFontSize])
+    setContrast([savedBrightness])
+    setVoiceEnabled(readVoiceEnabled())
+    applyFontSize(savedFontSize)
+    applyBrightness(savedBrightness)
+    setLoaded(true)
   }, [])
 
-  // Salvar configurações quando alteradas
+  // Persist only after loading, so defaults never overwrite saved values.
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("accessibility-font-size", fontSize[0].toString())
-      // Aplicar tamanho da fonte ao root apenas se diferente do padrão
-      if (fontSize[0] !== 16) {
-        document.documentElement.style.fontSize = `${fontSize[0]}px`
-      } else {
-        document.documentElement.style.fontSize = ''
-      }
-    }
-  }, [fontSize])
-
-  // Função para aplicar brilho (não contraste)
-  const applyBrightness = (brightnessValue: number) => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("accessibility-contrast", brightnessValue.toString())
-      // Aplicar brilho apenas se diferente do padrão (100%)
-      if (brightnessValue !== 100) {
-        document.documentElement.style.filter = `brightness(${brightnessValue}%)`
-      } else {
-        document.documentElement.style.filter = ''
-      }
-    }
-  }
+    if (!loaded) return
+    try {
+      localStorage.setItem(FONT_SIZE_KEY, fontSize[0].toString())
+    } catch {}
+    applyFontSize(fontSize[0])
+  }, [fontSize, loaded])
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("accessibility-voice", JSON.stringify(voiceEnabled))
-    }
-  }, [voiceEnabled])
+    if (!loaded) return
+    try {
+      localStorage.setItem(BRIGHTNESS_KEY, contrast[0].toString())
+    } catch {}
+    applyBrightness(contrast[0])
+  }, [contrast, loaded])
 
-  // Função para leitura em voz alta (pode ser exportada e usada em outros componentes)
-  const speakText = (text: string) => {
-    if (voiceEnabled && 'speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(text)
-      
-      // Configurar idioma baseado na seleção atual
-      switch (language) {
-        case 'pt':
-          utterance.lang = 'pt-BR'
-          break
-        case 'es':
-          utterance.lang = 'es-ES'
-          break
-        case 'en':
-          utterance.lang = 'en-US'
-          break
-        default:
-          utterance.lang = 'pt-BR'
-      }
-      
-      utterance.rate = 0.8
-      utterance.pitch = 1
-      speechSynthesis.speak(utterance)
-    }
-  }
-
-  // Adicionar funcionalidade de clique duplo para ler texto
   useEffect(() => {
-    if (voiceEnabled) {
-      const handleDoubleClick = (event: MouseEvent) => {
-        const target = event.target as HTMLElement
-        const text = target.textContent || target.innerText
-        if (text && text.trim()) {
-          speakText(text.trim())
-        }
-      }
-
-      document.addEventListener('dblclick', handleDoubleClick)
-      return () => document.removeEventListener('dblclick', handleDoubleClick)
-    }
-  }, [voiceEnabled])
+    if (!loaded) return
+    try {
+      localStorage.setItem(VOICE_KEY, JSON.stringify(voiceEnabled))
+    } catch {}
+    // Let the app shell start/stop voice reading on every screen.
+    notifyAccessibilityChange()
+  }, [voiceEnabled, loaded])
 
   if (currentView === "language") {
     const languages = [
@@ -131,6 +100,7 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
               size="sm"
               onClick={() => setCurrentView("main")}
               className="text-primary-foreground hover:bg-white/20 p-2"
+              aria-label={t.back}
             >
               <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
             </Button>
@@ -144,11 +114,21 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
             <Card
               key={lang.code}
               className={`cursor-pointer transition-all ${
-                language === lang.code 
-                  ? "border-primary bg-primary/5" 
+                language === lang.code
+                  ? "border-primary bg-primary/5"
                   : "hover:bg-accent/50"
               }`}
               onClick={() => setLanguage(lang.code)}
+              role="button"
+              tabIndex={0}
+              aria-label={lang.name}
+              aria-pressed={language === lang.code}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  setLanguage(lang.code)
+                }
+              }}
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
@@ -182,6 +162,7 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
               size="sm"
               onClick={() => setCurrentView("main")}
               className="text-primary-foreground hover:bg-white/20 p-2"
+              aria-label={t.back}
             >
               <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
             </Button>
@@ -200,7 +181,7 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <Slider value={fontSize} onValueChange={setFontSize} max={24} min={12} step={1} className="w-full" />
+                <Slider value={fontSize} onValueChange={setFontSize} max={FONT_SIZE_MAX} min={FONT_SIZE_MIN} step={1} className="w-full" aria-label={t.fontSize} />
                 <p className="text-sm text-gray-600 dark:text-gray-400">{t.currentSize}: {fontSize[0]}px</p>
               </div>
             </CardContent>
@@ -215,16 +196,14 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <Slider 
-                  value={contrast} 
-                  onValueChange={(value) => {
-                    setContrast(value)
-                    applyBrightness(value[0])
-                  }} 
-                  max={150} 
-                  min={50} 
-                  step={10} 
-                  className="w-full" 
+                <Slider
+                  value={contrast}
+                  onValueChange={setContrast}
+                  max={BRIGHTNESS_MAX}
+                  min={BRIGHTNESS_MIN}
+                  step={10}
+                  className="w-full"
+                  aria-label={t.brightness}
                 />
                 <p className="text-sm text-gray-600 dark:text-gray-400">{t.brightnessValue}: {contrast[0]}%</p>
               </div>
@@ -241,7 +220,7 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
                     <p className="text-sm text-gray-600 dark:text-gray-400">{t.voiceReadingDescription}</p>
                   </div>
                 </div>
-                <Switch checked={voiceEnabled} onCheckedChange={setVoiceEnabled} />
+                <Switch checked={voiceEnabled} onCheckedChange={setVoiceEnabled} aria-label={t.voiceReading} />
               </div>
             </CardContent>
           </Card>
@@ -251,11 +230,9 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
               <div className="space-y-4">
                 <Button 
                   onClick={() => {
-                    setFontSize([16])
-                    setContrast([100])
+                    setFontSize([FONT_SIZE_DEFAULT])
+                    setContrast([BRIGHTNESS_DEFAULT])
                     setVoiceEnabled(false)
-                    document.documentElement.style.fontSize = ''
-                    document.documentElement.style.filter = ''
                   }}
                   variant="outline" 
                   className="w-full bg-gray-50 hover:bg-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600 dark:border-gray-600 dark:text-gray-300"
@@ -281,8 +258,9 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setCurrentView("main")}
+              onClick={() => (initialView === "emergency" ? onBack() : setCurrentView("main"))}
               className="text-primary-foreground hover:bg-white/20 p-2"
+              aria-label={t.back}
             >
               <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
             </Button>
@@ -312,8 +290,10 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
                     <p className="text-2xl font-bold text-primary">{contact.number}</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">{contact.description}</p>
                   </div>
-                  <Button size="sm" className="bg-green-600 hover:bg-green-700">
-                    <Phone className="w-4 h-4" />
+                  <Button size="sm" className="bg-green-600 hover:bg-green-700" asChild>
+                    <a href={`tel:${contact.number.replace(/\s/g, "")}`} aria-label={`${contact.name}: ${contact.number}`}>
+                      <Phone className="w-4 h-4" />
+                    </a>
                   </Button>
                 </div>
               </CardContent>
@@ -334,6 +314,7 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
               size="sm"
               onClick={() => setCurrentView("main")}
               className="text-primary-foreground hover:bg-white/20 p-2"
+              aria-label={t.back}
             >
               <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
             </Button>
@@ -351,7 +332,7 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
               </div>
               <div>
                 <p className="font-medium text-black dark:text-foreground">{t.version}</p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">2.0.0</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">1.1.0</p>
               </div>
               <div>
                 <p className="font-medium text-black dark:text-foreground">{t.extensionProject}</p>
@@ -388,7 +369,7 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
     <div className="min-h-screen bg-gradient-to-b from-primary/10 to-background">
       <div className="bg-primary text-primary-foreground p-6 rounded-b-3xl shadow-lg">
         <div className="flex items-center gap-3 mb-2">
-          <Button variant="ghost" size="sm" onClick={onBack} className="text-primary-foreground hover:bg-white/20 p-2">
+          <Button variant="ghost" size="sm" onClick={onBack} className="text-primary-foreground hover:bg-white/20 p-2" aria-label={t.back}>
             <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
           </Button>
           <h1 className="text-xl font-bold text-black dark:text-primary-foreground">{t.settingsTitle}</h1>
@@ -417,6 +398,14 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
         <Card
           className="cursor-pointer hover:bg-accent/50 transition-colors"
           onClick={() => setCurrentView("accessibility")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault()
+              setCurrentView("accessibility")
+            }
+          }}
         >
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -436,6 +425,14 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
         <Card
           className="cursor-pointer hover:bg-accent/50 transition-colors"
           onClick={() => setCurrentView("language")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault()
+              setCurrentView("language")
+            }
+          }}
         >
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -455,6 +452,14 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
         <Card
           className="cursor-pointer hover:bg-accent/50 transition-colors"
           onClick={() => setCurrentView("emergency")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault()
+              setCurrentView("emergency")
+            }
+          }}
         >
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -471,7 +476,15 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
         </Card>
 
         {/* About App */}
-        <Card className="cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => setCurrentView("about")}>
+        <Card className="cursor-pointer hover:bg-accent/50 transition-colors" onClick={() => setCurrentView("about")}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault()
+              setCurrentView("about")
+            }
+          }}>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">

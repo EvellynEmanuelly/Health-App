@@ -21,7 +21,7 @@ export function CategoriesListScreen({ onBack, onCategorySelect }: CategoriesLis
       <div className="bg-primary text-primary-foreground p-6 rounded-b-3xl shadow-lg">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="sm" onClick={onBack} className="text-primary-foreground hover:bg-white/20 p-2 -ml-2">
+            <Button variant="ghost" size="sm" onClick={onBack} className="text-primary-foreground hover:bg-white/20 p-2 -ml-2" aria-label={t.back}>
               <ArrowLeft className="w-5 h-5 text-black dark:text-primary-foreground" />
             </Button>
             <div>
@@ -29,7 +29,7 @@ export function CategoriesListScreen({ onBack, onCategorySelect }: CategoriesLis
             </div>
           </div>
         </div>
-        <p className="text-gray-500 dark:text-primary-foreground/80 text-sm">{t.categoriesListSubtitle}</p>
+        <p className="text-gray-700 dark:text-primary-foreground/80 text-sm">{t.categoriesListSubtitle}</p>
       </div>
 
       {/* Categories Grid */}
@@ -48,7 +48,7 @@ export function CategoriesListScreen({ onBack, onCategorySelect }: CategoriesLis
                 >
                   {category.icon}
                 </div>
-                <div className="flex-1 text-left">
+                <div className="flex-1 min-w-0 text-left">
                   <h3 className="font-medium text-base text-black dark:text-foreground">{category.title}</h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400 text-pretty">{category.description}</p>
                 </div>

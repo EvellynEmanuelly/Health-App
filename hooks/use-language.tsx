@@ -15,19 +15,28 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>('pt')
 
   useEffect(() => {
-    // Carregar idioma salvo do localStorage
-    if (typeof window !== 'undefined') {
-      const savedLanguage = localStorage.getItem('app-language') as Language
-      if (savedLanguage && ['pt', 'es', 'en'].includes(savedLanguage)) {
+    // Carregar idioma salvo do localStorage (validado)
+    try {
+      const savedLanguage = localStorage.getItem('app-language')
+      if (savedLanguage === 'pt' || savedLanguage === 'es' || savedLanguage === 'en') {
         setLanguageState(savedLanguage)
       }
+    } catch {
+      // Storage unavailable: keep the default language.
     }
   }, [])
 
+  // Keep <html lang> in sync for screen readers and browser translation.
+  useEffect(() => {
+    document.documentElement.lang = language === 'pt' ? 'pt-BR' : language === 'es' ? 'es' : 'en'
+  }, [language])
+
   const setLanguage = (newLanguage: Language) => {
     setLanguageState(newLanguage)
-    if (typeof window !== 'undefined') {
+    try {
       localStorage.setItem('app-language', newLanguage)
+    } catch {
+      // Storage unavailable: language just won't persist.
     }
   }
 
