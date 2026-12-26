@@ -102,6 +102,16 @@ export default function HealthApp() {
     setSelectedTip(null)
   }
 
+  const handleDeleteProfile = (profileId: string) => {
+    setProfiles((prev) => prev.filter((profile) => profile.id !== profileId))
+    setFavoritesByProfile((prev) => {
+      const next = { ...prev }
+      delete next[profileId]
+      return next
+    })
+    if (activeProfileId === profileId) handleSignOut()
+  }
+
   // Saved font size/brightness must apply from app start, not only after
   // opening Settings; voice reading likewise works on every screen.
   useEffect(() => {
@@ -285,7 +295,7 @@ export default function HealthApp() {
         )}
 
         {activeProfileId !== null && currentScreen === "settings" && (
-          <SettingsScreen onBack={() => setCurrentScreen("home")} initialView={settingsInitialView} activeProfile={activeProfile} isGuest={activeProfileId === GUEST_ID} onSignOut={handleSignOut} />
+          <SettingsScreen onBack={() => setCurrentScreen("home")} initialView={settingsInitialView} activeProfile={activeProfile} isGuest={activeProfileId === GUEST_ID} onSignOut={handleSignOut} profiles={profiles} onDeleteProfile={handleDeleteProfile} />
         )}
 
         {activeProfileId !== null && <BottomNavigation currentScreen={currentScreen} onScreenChange={handleScreenChange} />}

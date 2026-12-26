@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.2.2 — excluir perfis (2026-12-26)
+
+- Configurações ganhou a lista de perfis do aparelho com exclusão por perfil e confirmação clara; excluir apaga os favoritos daquele perfil e, se for o perfil ativo, volta para a tela de entrada. Nos 3 idiomas.
+
 ## v2.2.1 — saudação na tela inicial (2026-12-26)
 
 - Mensagem "Olá, (nome)" no cabeçalho da tela inicial com o avatar do perfil local ativo; visitante vê "Olá, visitante". Nos 3 idiomas (Olá/Hola/Hello).

@@ -19,6 +19,7 @@ import {
   Phone,
   RotateCcw,
   Settings,
+  Trash2,
   Type,
   Volume2,
 } from "lucide-react"
@@ -51,6 +52,8 @@ interface SettingsScreenProps {
   activeProfile?: Profile | null
   isGuest?: boolean
   onSignOut?: () => void
+  profiles?: Profile[]
+  onDeleteProfile?: (profileId: string) => void
 }
 
 const pageClass =
@@ -145,8 +148,9 @@ function SettingRow({
   )
 }
 
-export function SettingsScreen({ onBack, initialView = "main", activeProfile = null, isGuest = false, onSignOut }: SettingsScreenProps) {
+export function SettingsScreen({ onBack, initialView = "main", activeProfile = null, isGuest = false, onSignOut, profiles = [], onDeleteProfile }: SettingsScreenProps) {
   const [currentView, setCurrentView] = useState<"main" | "accessibility" | "emergency" | "about" | "language">(initialView)
+  const [profileToDelete, setProfileToDelete] = useState<Profile | null>(null)
   const { language, setLanguage, t } = useLanguage()
 
   useEffect(() => {
@@ -451,7 +455,7 @@ export function SettingsScreen({ onBack, initialView = "main", activeProfile = n
                   variant="secondary"
                   className="mt-3 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
                 >
-                  {t.version} 2.2.1
+                  {t.version} 2.2.2
                 </Badge>
               </div>
               <div className="divide-y divide-slate-100 border-t border-slate-100 dark:divide-slate-800 dark:border-slate-800">
@@ -502,6 +506,47 @@ export function SettingsScreen({ onBack, initialView = "main", activeProfile = n
                 <button type="button" onClick={onSignOut} className="flex-1 rounded-full bg-sky-600 py-3 text-sm font-bold text-white shadow-md shadow-sky-600/25 transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:bg-sky-500 dark:hover:bg-sky-400 dark:focus-visible:ring-offset-slate-900">{t.switchProfile}</button>
                 <button type="button" onClick={onSignOut} className="flex-1 rounded-full bg-slate-100 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900">{t.signOut}</button>
               </div>
+              {onDeleteProfile && profiles.length > 0 && (
+                <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
+                  <p className="text-[13px] font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-300">{t.manageProfiles}</p>
+                  <ul className="mt-2 divide-y divide-slate-100 dark:divide-slate-800">
+                    {profiles.map((profile) => (
+                      <li key={profile.id} className="flex items-center gap-3 py-2.5">
+                        <ProfileAvatar color={profile.color} icon={profile.icon} size="sm" />
+                        <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-slate-900 dark:text-white">{profile.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setProfileToDelete(profile)}
+                          aria-label={`${t.deleteProfile}: ${profile.name}`}
+                          className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-red-50 px-3.5 text-sm font-semibold text-red-600 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:bg-red-500/10 dark:text-red-300 dark:hover:bg-red-500/20 dark:focus-visible:ring-offset-slate-900"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          {t.delete}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {profileToDelete && (
+                    <div role="alertdialog" aria-label={t.confirmDeleteProfile.replace("{name}", profileToDelete.name)} className="mt-3 rounded-3xl bg-red-50 p-4 ring-1 ring-red-100 dark:bg-red-500/10 dark:ring-red-500/20">
+                      <p className="text-[15px] font-bold text-slate-900 dark:text-white">{t.confirmDeleteProfile.replace("{name}", profileToDelete.name)}</p>
+                      <p className="mt-1 text-pretty text-sm leading-relaxed text-slate-600 dark:text-slate-300">{t.confirmDeleteProfileDescription}</p>
+                      <div className="mt-3.5 flex gap-2.5">
+                        <button type="button" onClick={() => setProfileToDelete(null)} className="flex-1 rounded-full bg-white py-3 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900">{t.cancel}</button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteProfile(profileToDelete.id)
+                            setProfileToDelete(null)
+                          }}
+                          className="flex-1 rounded-full bg-red-600 py-3 text-sm font-bold text-white shadow-md shadow-red-600/25 transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+                        >
+                          {t.deleteProfile}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
         )}

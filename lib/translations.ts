@@ -142,6 +142,12 @@ export interface Translation {
   signOut: string
   currentProfile: string
   greeting: string
+  manageProfiles: string
+  deleteProfile: string
+  confirmDeleteProfile: string
+  confirmDeleteProfileDescription: string
+  cancel: string
+  delete: string
 }
 
 export const translations: Record<Language, Translation> = {
@@ -285,6 +291,12 @@ export const translations: Record<Language, Translation> = {
     signOut: "Sair do perfil",
     currentProfile: "Perfil atual",
     greeting: "Olá",
+    manageProfiles: "Perfis neste aparelho",
+    deleteProfile: "Excluir perfil",
+    confirmDeleteProfile: "Excluir o perfil de {name}?",
+    confirmDeleteProfileDescription: "Os favoritos deste perfil serão apagados deste aparelho. Isso não pode ser desfeito.",
+    cancel: "Cancelar",
+    delete: "Excluir",
     watchVideo: "Assistir ao vídeo",
     videoEmergencyWarning: "Em emergência, ligue 192 primeiro. O vídeo é para aprender antes, não durante.",
   },
@@ -429,6 +441,12 @@ export const translations: Record<Language, Translation> = {
     signOut: "Salir del perfil",
     currentProfile: "Perfil actual",
     greeting: "Hola",
+    manageProfiles: "Perfiles en este dispositivo",
+    deleteProfile: "Eliminar perfil",
+    confirmDeleteProfile: "¿Eliminar el perfil de {name}?",
+    confirmDeleteProfileDescription: "Los favoritos de este perfil se borrarán de este dispositivo. Esto no se puede deshacer.",
+    cancel: "Cancelar",
+    delete: "Eliminar",
     watchVideo: "Ver el video",
     videoEmergencyWarning: "En una emergencia, llama primero al 192. El video es para aprender antes, no durante.",
   },
@@ -573,6 +591,12 @@ export const translations: Record<Language, Translation> = {
     signOut: "Sign out of profile",
     currentProfile: "Current profile",
     greeting: "Hello",
+    manageProfiles: "Profiles on this device",
+    deleteProfile: "Delete profile",
+    confirmDeleteProfile: "Delete {name}'s profile?",
+    confirmDeleteProfileDescription: "This profile's favorites will be erased from this device. This cannot be undone.",
+    cancel: "Cancel",
+    delete: "Delete",
     watchVideo: "Watch the video",
     videoEmergencyWarning: "In an emergency, call 192 first. The video is for learning beforehand, not during.",
   },
