@@ -12,49 +12,57 @@ interface BottomNavigationProps {
 
 export function BottomNavigation({ currentScreen, onScreenChange }: BottomNavigationProps) {
   const { t } = useLanguage()
-  
+
+  const items = [
+    {
+      screen: "home" as Screen,
+      label: t.home,
+      icon: Home,
+      active: currentScreen === "home",
+    },
+    {
+      screen: "categories-list" as Screen,
+      label: t.categories,
+      icon: Grid3X3,
+      active: currentScreen === "categories-list" || currentScreen === "category",
+    },
+    {
+      screen: "search" as Screen,
+      label: t.search,
+      icon: Search,
+      active: currentScreen === "search",
+    },
+    {
+      screen: "favorites" as Screen,
+      label: t.favorites,
+      icon: Star,
+      active: currentScreen === "favorites",
+    },
+  ]
+
   return (
-    <nav aria-label="Navegação principal" className="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-card border-t border-border pb-[env(safe-area-inset-bottom)] z-10">
-      <div className="flex items-center justify-around py-3 px-6">
-        <Button
-          variant={currentScreen === "home" ? "default" : "ghost"}
-          size="sm"
-          onClick={() => onScreenChange("home")}
-          className="flex flex-col items-center gap-1 h-auto py-2"
-        >
-          <Home className="w-4 h-4 text-black dark:text-current" />
-          <span className="text-xs text-black dark:text-current">{t.home}</span>
-        </Button>
-
-        <Button
-          variant={currentScreen === "categories-list" || currentScreen === "category" ? "default" : "ghost"}
-          size="sm"
-          onClick={() => onScreenChange("categories-list")}
-          className="flex flex-col items-center gap-1 h-auto py-2"
-        >
-          <Grid3X3 className="w-4 h-4 text-black dark:text-current" />
-          <span className="text-xs text-black dark:text-current">{t.categories}</span>
-        </Button>
-
-        <Button
-          variant={currentScreen === "search" ? "default" : "ghost"}
-          size="sm"
-          onClick={() => onScreenChange("search")}
-          className="flex flex-col items-center gap-1 h-auto py-2"
-        >
-          <Search className="w-4 h-4 text-black dark:text-current" />
-          <span className="text-xs text-black dark:text-current">{t.search}</span>
-        </Button>
-
-        <Button
-          variant={currentScreen === "favorites" ? "default" : "ghost"}
-          size="sm"
-          onClick={() => onScreenChange("favorites")}
-          className="flex flex-col items-center gap-1 h-auto py-2"
-        >
-          <Star className="w-4 h-4 text-black dark:text-current" />
-          <span className="text-xs text-black dark:text-current">{t.favorites}</span>
-        </Button>
+    <nav
+      aria-label="Navegação principal"
+      className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] left-1/2 z-20 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-full border border-white/70 bg-white/95 p-1.5 shadow-xl shadow-sky-900/15 backdrop-blur dark:border-slate-700/70 dark:bg-slate-900/95 dark:shadow-black/40"
+    >
+      <div className="grid grid-cols-4 gap-1">
+        {items.map(({ screen, label, icon: Icon, active }) => (
+          <Button
+            key={screen}
+            variant="ghost"
+            size="sm"
+            onClick={() => onScreenChange(screen)}
+            aria-current={active ? "page" : undefined}
+            className={
+              active
+                ? "h-14 min-w-0 flex-col gap-1 rounded-full bg-sky-600 px-1 py-2 text-white shadow-md shadow-sky-600/25 hover:bg-sky-600 hover:text-white dark:bg-sky-500 dark:hover:bg-sky-500"
+                : "h-14 min-w-0 flex-col gap-1 rounded-full px-1 py-2 text-slate-500 hover:bg-sky-50 hover:text-sky-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-sky-300"
+            }
+          >
+            <Icon className="h-5 w-5 shrink-0" />
+            <span className="max-w-full truncate text-[11px] font-semibold leading-none">{label}</span>
+          </Button>
+        ))}
       </div>
     </nav>
   )
