@@ -43,14 +43,14 @@ export function CategoriesListScreen({ onBack, onCategorySelect }: CategoriesLis
               className="h-auto min-h-44 items-stretch whitespace-normal rounded-3xl border-slate-100 bg-white p-4 text-left shadow-sm shadow-sky-900/5 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md hover:shadow-sky-900/10 focus-visible:ring-sky-500 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-900"
               onClick={() => onCategorySelect(key as Category)}
             >
-              <span className="flex w-full flex-col items-start">
+              <span className="flex h-full w-full flex-col items-start">
                 <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${category.color}`}>
                   {category.icon}
                 </span>
                 <span className="mt-4 block text-[15px] font-bold leading-snug text-slate-900 dark:text-white">
                   {category.title}
                 </span>
-                <span className="mt-1 line-clamp-3 block text-[13px] font-normal leading-snug text-slate-600 dark:text-slate-300">
+                <span className="mt-1 mb-5 line-clamp-3 block text-[13px] font-normal leading-snug text-slate-600 dark:text-slate-300">
                   {category.description}
                 </span>
                 <Badge

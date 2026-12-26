@@ -17,6 +17,10 @@ precisar de cadastro nem de servidor — tudo roda no navegador.
   sinais de alerta.
 - **Busca** nas dicas, ignorando acentos (buscar "engasgo" ou "queimadura"
   funciona com ou sem acento).
+- **Vídeos das manobras:** nas dicas com técnica (engasgo em adulto, criança
+  e bebê, sangramento e higiene das mãos), o card "Ver como faz" mostra um
+  vídeo curto e gratuito de canal oficial (Ministério da Saúde/SAMU e
+  Einstein), embutido do YouTube e carregado só ao tocar.
 - **Favoritos** salvos no aparelho (localStorage), sem conta.
 - **Números de emergência** com botão de ligar (SAMU 192, Bombeiros 193,
   Polícia Militar 190, Polícia Civil 197, Defesa Civil 199 e Centro de
@@ -63,7 +67,8 @@ Verificação de tipos: `npm run typecheck`.
   favoritos, configurações), barra de navegação inferior e tema
 - `components/ui/` — componentes de interface usados pelo app
 - `data/health-data.tsx` — categorias e dicas de saúde
-- `lib/` — traduções, dados traduzidos/busca e preferências de acessibilidade
+- `lib/` — traduções, dados traduzidos/busca, vídeos das manobras
+  (`tip-videos.ts`) e preferências de acessibilidade
 - `hooks/use-language.tsx` — idioma atual (contexto)
 - `types/health.ts` — tipos compartilhados
 
@@ -77,11 +82,12 @@ Verificação de tipos: `npm run typecheck`.
 
 ## Versão
 
-1.1.0 — limpeza da base (componentes e dependências não usados removidos),
-atualização do Next.js para a última 14.2.x corrigida, correções de navegação,
-acessibilidade e validação de dados salvos.
+2.0.0 — reformulação visual "azul saúde" (cabeçalhos em degradê, cards arredondados,
+menu inferior em pílula flutuante), vídeos oficiais das manobras nas dicas e
+tema escuro conferido em todas as telas.
 
 ## Histórico de versões
 
-- **v1.1.0** (atual, na raiz): base limpa, atualização de segurança e correções de bugs — detalhes no [CHANGELOG.md](CHANGELOG.md).
+- **v2.0.0** (atual, na raiz): reformulação visual completa, menu pílula e vídeos oficiais das manobras — detalhes no [CHANGELOG.md](CHANGELOG.md).
+- **v1.1.0**: base limpa, atualização de segurança e correções de bugs.
 - **v1.0**: versão original, preservada inteira em [`legacy-v1/`](legacy-v1/).

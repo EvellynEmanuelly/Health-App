@@ -446,7 +446,7 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
                   variant="secondary"
                   className="mt-3 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
                 >
-                  {t.version} 1.1.0
+                  {t.version} 2.0.0
                 </Badge>
               </div>
               <div className="divide-y divide-slate-100 border-t border-slate-100 dark:divide-slate-800 dark:border-slate-800">

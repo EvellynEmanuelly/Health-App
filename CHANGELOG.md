@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.0.0 — reformulação visual e vídeos das manobras (2026-12-26)
+
+- Identidade visual nova "azul saúde": cabeçalhos em degradê azul→ciano com cantos arredondados, título sempre abaixo dos ícones, cards arredondados e ícones em círculos coloridos em todas as telas (início, categorias, categoria, detalhe, busca, favoritos e configurações).
+- Menu inferior em pílula flutuante moderna, com a aba ativa destacada.
+- Busca em pílula flutuante e estados vazios caprichados (busca e favoritos), nos 3 idiomas.
+- Vídeos oficiais gratuitos do YouTube nas dicas com manobra, no card "Ver como faz" (só carrega ao tocar, com aviso de ligar 192 primeiro): engasgo em adulto, criança e bebê (Ministério da Saúde/SAMU), sangramento (Einstein) e higiene das mãos (SAMU).
+- Tema escuro conferido em todas as telas; contadores dos cards de categorias afastados da descrição e alinhados embaixo.
+
 ## v1.1.0 — limpeza, segurança e correções (2026-12-25)
 
 - Base limpa: componentes de interface 52 → 6 (só os usados), dependências 60 → 19, remoção dos rastros do v0, placeholders e do rastreador da Vercel.
