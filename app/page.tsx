@@ -9,6 +9,7 @@ import { SearchScreen } from "@/components/search-screen"
 import { FavoritesScreen } from "@/components/favorites-screen"
 import { SettingsScreen } from "@/components/settings-screen"
 import { BottomNavigation } from "@/components/bottom-navigation"
+import { ProfileScreen } from "@/components/profile-screen"
 import { ThemeProvider } from "@/components/theme-provider"
 import { useLanguage } from "@/hooks/use-language"
 import { getAllTips } from "@/data/health-data"
@@ -19,21 +20,22 @@ import {
 } from "@/lib/accessibility"
 import type { Screen, Category, Tip } from "@/types/health"
 
-const FAVORITES_KEY = "health-app-favorites"
-const KNOWN_TIP_IDS = new Set(getAllTips().map((tip) => tip.id))
+import {
+  GUEST_ID,
+  clearLegacyFavorites,
+  createProfile,
+  loadFavoritesByProfile,
+  loadLegacyFavorites,
+  loadProfiles,
+  saveFavoritesByProfile,
+  saveProfiles,
+  type AvatarColor,
+  type AvatarIcon,
+  type FavoritesByProfile,
+  type Profile,
+} from "@/lib/profiles"
 
-function loadFavorites(): string[] {
-  try {
-    const raw = localStorage.getItem(FAVORITES_KEY)
-    if (!raw) return []
-    const parsed: unknown = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return []
-    // Keep only known tip ids, without duplicates (drops orphans from old data).
-    return [...new Set(parsed.filter((id): id is string => typeof id === "string" && KNOWN_TIP_IDS.has(id)))]
-  } catch {
-    return []
-  }
-}
+const KNOWN_TIP_IDS = new Set(getAllTips().map((tip) => tip.id))
 
 export default function HealthApp() {
   const { language } = useLanguage()
@@ -43,28 +45,62 @@ export default function HealthApp() {
   // Where the detail screen was opened from, so "back" returns to the right place.
   const [detailOrigin, setDetailOrigin] = useState<Screen>("home")
   const [searchQuery, setSearchQuery] = useState("")
-  const [favorites, setFavorites] = useState<string[]>([])
-  const [favoritesLoaded, setFavoritesLoaded] = useState(false)
+  const [profiles, setProfiles] = useState<Profile[]>([])
+  // null = entry screen; GUEST_ID = visitor; otherwise a profile id.
+  const [activeProfileId, setActiveProfileId] = useState<string | null>(null)
+  const [favoritesByProfile, setFavoritesByProfile] = useState<FavoritesByProfile>({})
+  const [profilesLoaded, setProfilesLoaded] = useState(false)
+  const favorites = activeProfileId ? (favoritesByProfile[activeProfileId] ?? []) : []
+  const activeProfile = profiles.find((profile) => profile.id === activeProfileId) ?? null
   const [cameFromCategoriesList, setCameFromCategoriesList] = useState(false)
   const [settingsInitialView, setSettingsInitialView] = useState<"main" | "accessibility" | "emergency" | "about">(
     "main",
   )
 
   useEffect(() => {
-    setFavorites(loadFavorites())
-    setFavoritesLoaded(true)
+    setProfiles(loadProfiles())
+    setFavoritesByProfile(loadFavoritesByProfile(KNOWN_TIP_IDS))
+    setProfilesLoaded(true)
   }, [])
 
   // Only persist after the initial load, otherwise the empty initial state
-  // would overwrite the saved favorites on mount.
+  // would overwrite saved data on mount.
   useEffect(() => {
-    if (!favoritesLoaded) return
-    try {
-      localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites))
-    } catch {
-      // Storage unavailable (private mode/quota): favorites just won't persist.
+    if (!profilesLoaded) return
+    saveProfiles(profiles)
+  }, [profiles, profilesLoaded])
+
+  useEffect(() => {
+    if (!profilesLoaded) return
+    saveFavoritesByProfile(favoritesByProfile)
+  }, [favoritesByProfile, profilesLoaded])
+
+  const handleCreateProfile = (name: string, color: AvatarColor, icon: AvatarIcon) => {
+    const profile = createProfile(name, color, icon)
+    if (!profile) return
+    const isFirstProfile = profiles.length === 0
+    setProfiles((prev) => [...prev, profile])
+    if (isFirstProfile) {
+      // Favorites saved before profiles existed migrate to the first profile.
+      const legacy = loadLegacyFavorites(KNOWN_TIP_IDS)
+      if (legacy.length > 0) {
+        setFavoritesByProfile((prev) => ({
+          ...prev,
+          [profile.id]: [...new Set([...(prev[profile.id] ?? []), ...legacy])],
+        }))
+      }
+      clearLegacyFavorites()
     }
-  }, [favorites, favoritesLoaded])
+    setActiveProfileId(profile.id)
+    setCurrentScreen("home")
+  }
+
+  const handleSignOut = () => {
+    setActiveProfileId(null)
+    setCurrentScreen("home")
+    setSelectedCategory(null)
+    setSelectedTip(null)
+  }
 
   // Saved font size/brightness must apply from app start, not only after
   // opening Settings; voice reading likewise works on every screen.
@@ -101,9 +137,17 @@ export default function HealthApp() {
     window.scrollTo(0, 0)
   }, [currentScreen, selectedCategory, selectedTip])
 
-  const toggleFavorite = useCallback((tipId: string) => {
-    setFavorites((prev) => (prev.includes(tipId) ? prev.filter((id) => id !== tipId) : [...prev, tipId]))
-  }, [])
+  const toggleFavorite = useCallback(
+    (tipId: string) => {
+      if (!activeProfileId) return
+      setFavoritesByProfile((prev) => {
+        const current = prev[activeProfileId] ?? []
+        const next = current.includes(tipId) ? current.filter((id) => id !== tipId) : [...current, tipId]
+        return { ...prev, [activeProfileId]: next }
+      })
+    },
+    [activeProfileId],
+  )
 
   const openTip = (tip: Tip, origin: Screen) => {
     setSelectedTip(tip)
@@ -141,7 +185,22 @@ export default function HealthApp() {
   return (
     <ThemeProvider>
       <div className="max-w-md mx-auto bg-background min-h-screen relative">
-        {currentScreen === "home" && (
+        {profilesLoaded && activeProfileId === null && (
+          <ProfileScreen
+            profiles={profiles}
+            onSelect={(profile) => {
+              setActiveProfileId(profile.id)
+              setCurrentScreen("home")
+            }}
+            onCreate={handleCreateProfile}
+            onGuest={() => {
+              setActiveProfileId(GUEST_ID)
+              setCurrentScreen("home")
+            }}
+          />
+        )}
+
+        {activeProfileId !== null && currentScreen === "home" && (
           <HomeScreen
             onCategorySelect={(category) => {
               setSelectedCategory(category)
@@ -157,7 +216,7 @@ export default function HealthApp() {
           />
         )}
 
-        {currentScreen === "categories-list" && (
+        {activeProfileId !== null && currentScreen === "categories-list" && (
           <CategoriesListScreen
             onBack={() => setCurrentScreen("home")}
             onCategorySelect={(category) => {
@@ -168,7 +227,7 @@ export default function HealthApp() {
           />
         )}
 
-        {currentScreen === "category" && !selectedCategory && (
+        {activeProfileId !== null && currentScreen === "category" && !selectedCategory && (
           <CategoriesListScreen
             onBack={() => setCurrentScreen("home")}
             onCategorySelect={(category) => {
@@ -178,7 +237,7 @@ export default function HealthApp() {
           />
         )}
 
-        {currentScreen === "category" && selectedCategory && (
+        {activeProfileId !== null && currentScreen === "category" && selectedCategory && (
           <CategoryScreen
             category={selectedCategory}
             onBack={() => {
@@ -196,7 +255,7 @@ export default function HealthApp() {
           />
         )}
 
-        {currentScreen === "detail" && selectedTip && (
+        {activeProfileId !== null && currentScreen === "detail" && selectedTip && (
           <DetailScreen
             tip={selectedTip}
             onBack={() => setCurrentScreen(detailOrigin)}
@@ -205,7 +264,7 @@ export default function HealthApp() {
           />
         )}
 
-        {currentScreen === "search" && (
+        {activeProfileId !== null && currentScreen === "search" && (
           <SearchScreen
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
@@ -215,7 +274,7 @@ export default function HealthApp() {
           />
         )}
 
-        {currentScreen === "favorites" && (
+        {activeProfileId !== null && currentScreen === "favorites" && (
           <FavoritesScreen
             favorites={favorites}
             onTipSelect={(tip) => openTip(tip, "favorites")}
@@ -223,11 +282,11 @@ export default function HealthApp() {
           />
         )}
 
-        {currentScreen === "settings" && (
-          <SettingsScreen onBack={() => setCurrentScreen("home")} initialView={settingsInitialView} />
+        {activeProfileId !== null && currentScreen === "settings" && (
+          <SettingsScreen onBack={() => setCurrentScreen("home")} initialView={settingsInitialView} activeProfile={activeProfile} isGuest={activeProfileId === GUEST_ID} onSignOut={handleSignOut} />
         )}
 
-        <BottomNavigation currentScreen={currentScreen} onScreenChange={handleScreenChange} />
+        {activeProfileId !== null && <BottomNavigation currentScreen={currentScreen} onScreenChange={handleScreenChange} />}
       </div>
     </ThemeProvider>
   )

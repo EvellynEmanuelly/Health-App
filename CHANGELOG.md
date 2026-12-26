@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.1.0 — perfil local (2026-12-26)
+
+- Tela de entrada com perfis do aparelho: criar perfil só com nome e avatar (cor + ícone escolhíveis), sem PIN e sem conta externa; opção de entrar como visitante.
+- Favoritos separados por perfil; favoritos salvos antes dos perfis migram automaticamente para o primeiro perfil criado, sem perda.
+- Trocar de perfil e sair do perfil nas Configurações, com aviso de que o perfil fica só neste aparelho (pt/es/en).
+- Dados de perfil e favoritos validados na leitura do armazenamento local.
+
 ## v2.0.0 — reformulação visual e vídeos das manobras (2026-12-26)
 
 - Identidade visual nova "azul saúde": cabeçalhos em degradê azul→ciano com cantos arredondados, título sempre abaixo dos ícones, cards arredondados e ícones em círculos coloridos em todas as telas (início, categorias, categoria, detalhe, busca, favoritos e configurações).

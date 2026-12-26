@@ -23,6 +23,8 @@ import {
   Volume2,
 } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { ProfileAvatar } from "@/components/profile-screen"
+import type { Profile } from "@/lib/profiles"
 import { useLanguage } from "@/hooks/use-language"
 import type { Language } from "@/lib/translations"
 import {
@@ -46,6 +48,9 @@ import {
 interface SettingsScreenProps {
   onBack: () => void
   initialView?: "main" | "accessibility" | "emergency" | "about" | "language"
+  activeProfile?: Profile | null
+  isGuest?: boolean
+  onSignOut?: () => void
 }
 
 const pageClass =
@@ -140,7 +145,7 @@ function SettingRow({
   )
 }
 
-export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenProps) {
+export function SettingsScreen({ onBack, initialView = "main", activeProfile = null, isGuest = false, onSignOut }: SettingsScreenProps) {
   const [currentView, setCurrentView] = useState<"main" | "accessibility" | "emergency" | "about" | "language">(initialView)
   const { language, setLanguage, t } = useLanguage()
 
@@ -446,7 +451,7 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
                   variant="secondary"
                   className="mt-3 rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
                 >
-                  {t.version} 2.0.0
+                  {t.version} 2.1.0
                 </Badge>
               </div>
               <div className="divide-y divide-slate-100 border-t border-slate-100 dark:divide-slate-800 dark:border-slate-800">
@@ -476,6 +481,30 @@ export function SettingsScreen({ onBack, initialView = "main" }: SettingsScreenP
         backLabel={t.back}
       />
       <main className="space-y-4 px-5 pb-28 pt-6">
+        {onSignOut && (
+          <Card className={cardClass}>
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3.5">
+                {activeProfile ? (
+                  <ProfileAvatar color={activeProfile.color} icon={activeProfile.icon} />
+                ) : (
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+                    <Settings className="h-7 w-7" />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-300">{t.currentProfile}</p>
+                  <p className="truncate text-[15px] font-bold text-slate-900 dark:text-white">{activeProfile ? activeProfile.name : t.guest}</p>
+                  <p className="mt-0.5 text-pretty text-[13px] leading-snug text-slate-600 dark:text-slate-300">{t.profileLocalOnly}</p>
+                </div>
+              </div>
+              <div className="mt-4 flex gap-2.5">
+                <button type="button" onClick={onSignOut} className="flex-1 rounded-full bg-sky-600 py-3 text-sm font-bold text-white shadow-md shadow-sky-600/25 transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:bg-sky-500 dark:hover:bg-sky-400 dark:focus-visible:ring-offset-slate-900">{t.switchProfile}</button>
+                <button type="button" onClick={onSignOut} className="flex-1 rounded-full bg-slate-100 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900">{t.signOut}</button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
         <Card className={cardClass}>
           <CardContent className="divide-y divide-slate-100 p-0 dark:divide-slate-800">
             <SettingRow

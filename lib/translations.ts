@@ -127,6 +127,19 @@ export interface Translation {
   watchHow: string
   watchVideo: string
   videoEmergencyWarning: string
+  whoIsUsing: string
+  profileLocalOnly: string
+  createProfile: string
+  profileName: string
+  profileNamePlaceholder: string
+  profileColor: string
+  profileIcon: string
+  createAndEnter: string
+  enterAsGuest: string
+  guest: string
+  switchProfile: string
+  signOut: string
+  currentProfile: string
 }
 
 export const translations: Record<Language, Translation> = {
@@ -255,6 +268,19 @@ export const translations: Record<Language, Translation> = {
     importantNote: "Nota Importante",
     importantNoteText: "Em casos de emergência médica, ligue 192 (SAMU) ou procure o hospital mais próximo.",
     watchHow: "Ver como faz",
+    whoIsUsing: "Quem vai usar?",
+    profileLocalOnly: "O perfil fica só neste aparelho — sem conta, sem senha.",
+    createProfile: "Criar perfil",
+    profileName: "Nome",
+    profileNamePlaceholder: "Seu nome",
+    profileColor: "Cor do avatar",
+    profileIcon: "Ícone do avatar",
+    createAndEnter: "Criar e entrar",
+    enterAsGuest: "Entrar como visitante",
+    guest: "Visitante",
+    switchProfile: "Trocar de perfil",
+    signOut: "Sair do perfil",
+    currentProfile: "Perfil atual",
     watchVideo: "Assistir ao vídeo",
     videoEmergencyWarning: "Em emergência, ligue 192 primeiro. O vídeo é para aprender antes, não durante.",
   },
@@ -384,6 +410,19 @@ export const translations: Record<Language, Translation> = {
     importantNote: "Nota Importante",
     importantNoteText: "En casos de emergencia médica, llama al número de emergencias o acude al hospital más cercano.",
     watchHow: "Ver cómo se hace",
+    whoIsUsing: "¿Quién lo va a usar?",
+    profileLocalOnly: "El perfil queda solo en este dispositivo — sin cuenta, sin contraseña.",
+    createProfile: "Crear perfil",
+    profileName: "Nombre",
+    profileNamePlaceholder: "Tu nombre",
+    profileColor: "Color del avatar",
+    profileIcon: "Ícono del avatar",
+    createAndEnter: "Crear y entrar",
+    enterAsGuest: "Entrar como visitante",
+    guest: "Visitante",
+    switchProfile: "Cambiar de perfil",
+    signOut: "Salir del perfil",
+    currentProfile: "Perfil actual",
     watchVideo: "Ver el video",
     videoEmergencyWarning: "En una emergencia, llama primero al 192. El video es para aprender antes, no durante.",
   },
@@ -513,6 +552,19 @@ export const translations: Record<Language, Translation> = {
     importantNote: "Important Note",
     importantNoteText: "In medical emergencies, call emergency services or go to the nearest hospital.",
     watchHow: "See how it is done",
+    whoIsUsing: "Who is using it?",
+    profileLocalOnly: "Your profile stays only on this device — no account, no password.",
+    createProfile: "Create profile",
+    profileName: "Name",
+    profileNamePlaceholder: "Your name",
+    profileColor: "Avatar color",
+    profileIcon: "Avatar icon",
+    createAndEnter: "Create and enter",
+    enterAsGuest: "Continue as guest",
+    guest: "Guest",
+    switchProfile: "Switch profile",
+    signOut: "Sign out of profile",
+    currentProfile: "Current profile",
     watchVideo: "Watch the video",
     videoEmergencyWarning: "In an emergency, call 192 first. The video is for learning beforehand, not during.",
   },
