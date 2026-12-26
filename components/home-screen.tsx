@@ -4,7 +4,9 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Heart, Search, Star, Settings, Phone, ChevronRight } from "lucide-react"
+import { Heart, Search, Star, Settings, Phone, ChevronRight, UserRound } from "lucide-react"
+import { ProfileAvatar } from "@/components/profile-screen"
+import type { Profile } from "@/lib/profiles"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { useLanguage } from "@/hooks/use-language"
 import { getTranslatedCategory, getTranslatedTips } from "@/lib/translated-health-data"
@@ -18,6 +20,8 @@ interface HomeScreenProps {
   onEmergencyClick?: () => void
   favorites: string[]
   onToggleFavorite: (tipId: string) => void
+  activeProfile: Profile | null
+  isGuest: boolean
 }
 
 const categoryStyles: Partial<Record<Category, string>> = {
@@ -33,6 +37,8 @@ export function HomeScreen({
   onEmergencyClick,
   favorites,
   onToggleFavorite,
+  activeProfile,
+  isGuest,
 }: HomeScreenProps) {
   const { t, language } = useLanguage()
   const allTips = getTranslatedTips(language)
@@ -67,7 +73,19 @@ export function HomeScreen({
             </Button>
           </div>
         </div>
-        <div className="relative mt-5">
+        <div className="relative mt-5 flex items-center gap-3">
+          {activeProfile ? (
+            <ProfileAvatar color={activeProfile.color} icon={activeProfile.icon} size="sm" />
+          ) : (
+            <div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white ring-1 ring-white/30">
+              <UserRound className="h-5 w-5" />
+            </div>
+          )}
+          <p className="min-w-0 truncate text-lg font-bold leading-tight">
+            {t.greeting}, {isGuest || !activeProfile ? t.guest.toLowerCase() : activeProfile.name}
+          </p>
+        </div>
+        <div className="relative mt-4">
           <h1 className="text-balance text-2xl font-bold leading-tight tracking-tight">{t.appTitle}</h1>
           <p className="mt-1.5 text-sm leading-snug text-sky-50/90">{t.appSubtitle}</p>
         </div>

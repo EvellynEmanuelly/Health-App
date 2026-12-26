@@ -28,11 +28,11 @@ export function ProfileAvatar({
 }: {
   color: AvatarColor
   icon: AvatarIcon
-  size?: "md" | "lg"
+  size?: "sm" | "md" | "lg"
 }) {
   const Icon = ICON_COMPONENTS[icon]
-  const box = size === "lg" ? "h-20 w-20" : "h-14 w-14"
-  const glyph = size === "lg" ? "h-10 w-10" : "h-7 w-7"
+  const box = size === "lg" ? "h-20 w-20" : size === "sm" ? "h-10 w-10" : "h-14 w-14"
+  const glyph = size === "lg" ? "h-10 w-10" : size === "sm" ? "h-5 w-5" : "h-7 w-7"
   return (
     <div
       aria-hidden="true"

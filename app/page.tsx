@@ -213,6 +213,8 @@ export default function HealthApp() {
             onEmergencyClick={handleEmergencyNavigation}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
+            activeProfile={activeProfile}
+            isGuest={activeProfileId === GUEST_ID}
           />
         )}
 

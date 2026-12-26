@@ -141,6 +141,7 @@ export interface Translation {
   switchProfile: string
   signOut: string
   currentProfile: string
+  greeting: string
 }
 
 export const translations: Record<Language, Translation> = {
@@ -283,6 +284,7 @@ export const translations: Record<Language, Translation> = {
     switchProfile: "Trocar de perfil",
     signOut: "Sair do perfil",
     currentProfile: "Perfil atual",
+    greeting: "Olá",
     watchVideo: "Assistir ao vídeo",
     videoEmergencyWarning: "Em emergência, ligue 192 primeiro. O vídeo é para aprender antes, não durante.",
   },
@@ -426,6 +428,7 @@ export const translations: Record<Language, Translation> = {
     switchProfile: "Cambiar de perfil",
     signOut: "Salir del perfil",
     currentProfile: "Perfil actual",
+    greeting: "Hola",
     watchVideo: "Ver el video",
     videoEmergencyWarning: "En una emergencia, llama primero al 192. El video es para aprender antes, no durante.",
   },
@@ -569,6 +572,7 @@ export const translations: Record<Language, Translation> = {
     switchProfile: "Switch profile",
     signOut: "Sign out of profile",
     currentProfile: "Current profile",
+    greeting: "Hello",
     watchVideo: "Watch the video",
     videoEmergencyWarning: "In an emergency, call 192 first. The video is for learning beforehand, not during.",
   },
