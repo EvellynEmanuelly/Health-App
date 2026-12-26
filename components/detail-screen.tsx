@@ -9,6 +9,7 @@ import { useLanguage } from "@/hooks/use-language"
 import { getTranslatedCategory, getTranslatedTips } from "@/lib/translated-health-data"
 import type { Tip } from "@/types/health"
 import { tipVideos, type TipVideo } from "@/lib/tip-videos"
+import { tipSources } from "@/lib/tip-sources"
 
 interface DetailScreenProps {
   tip: Tip
@@ -22,6 +23,7 @@ export function DetailScreen({ tip, onBack, isFavorite, onToggleFavorite }: Deta
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [playingVideo, setPlayingVideo] = useState<string | null>(null)
   const videos = tipVideos[tip.id] ?? []
+  const source = tipSources[tip.id]
   const categoryData = getTranslatedCategory(tip.category, language)
   // Re-derive in the current language: the stored tip may be in the old one.
   const currentTip = getTranslatedTips(language).find((item) => item.id === tip.id) ?? tip
@@ -204,6 +206,14 @@ export function DetailScreen({ tip, onBack, isFavorite, onToggleFavorite }: Deta
               })}
             </div>
 
+            {source && (
+              <p className="mt-5 px-1 text-[13px] text-slate-500 dark:text-slate-400">
+                {t.sourceLabel}:{" "}
+                <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-600 dark:text-sky-300">
+                  {source.name}
+                </a>
+              </p>
+            )}
             <div className="mt-6 flex items-start gap-3 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-100 dark:bg-amber-500/10 dark:ring-amber-500/20">
               <Info aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
               <p className="min-w-0 text-sm leading-relaxed text-amber-900 dark:text-amber-100">

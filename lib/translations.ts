@@ -125,6 +125,7 @@ export interface Translation {
   importantNote: string
   importantNoteText: string
   watchHow: string
+  sourceLabel: string
   watchVideo: string
   videoEmergencyWarning: string
   whoIsUsing: string
@@ -266,8 +267,9 @@ export const translations: Record<Language, Translation> = {
     // Detail Screen
     instructions: "Instruções",
     importantNote: "Nota Importante",
-    importantNoteText: "Em casos de emergência médica, ligue 192 (SAMU) ou procure o hospital mais próximo.",
+    importantNoteText: "Este app é informativo e não substitui atendimento médico. Em emergência, ligue 192 (SAMU).",
     watchHow: "Ver como faz",
+    sourceLabel: "Fonte",
     whoIsUsing: "Quem vai usar?",
     profileLocalOnly: "O perfil fica só neste aparelho — sem conta, sem senha.",
     createProfile: "Criar perfil",
@@ -408,8 +410,9 @@ export const translations: Record<Language, Translation> = {
     // Detail Screen
     instructions: "Instrucciones",
     importantNote: "Nota Importante",
-    importantNoteText: "En casos de emergencia médica, llama al número de emergencias o acude al hospital más cercano.",
+    importantNoteText: "Esta app es informativa y no sustituye la atención médica. En Brasil, en emergencias llame al 192 (SAMU).",
     watchHow: "Ver cómo se hace",
+    sourceLabel: "Fuente",
     whoIsUsing: "¿Quién lo va a usar?",
     profileLocalOnly: "El perfil queda solo en este dispositivo — sin cuenta, sin contraseña.",
     createProfile: "Crear perfil",
@@ -550,8 +553,9 @@ export const translations: Record<Language, Translation> = {
     // Detail Screen
     instructions: "Instructions",
     importantNote: "Important Note",
-    importantNoteText: "In medical emergencies, call emergency services or go to the nearest hospital.",
+    importantNoteText: "This app is informational and does not replace medical care. In Brazil, call 192 (SAMU) in an emergency.",
     watchHow: "See how it is done",
+    sourceLabel: "Source",
     whoIsUsing: "Who is using it?",
     profileLocalOnly: "Your profile stays only on this device — no account, no password.",
     createProfile: "Create profile",

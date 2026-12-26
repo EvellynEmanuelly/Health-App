@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.2.0 — conteúdo conferido (2026-12-26)
+
+- Auditoria das 26 dicas contra fontes oficiais (Ministério da Saúde, SAMU, OMS, INCA, SBP): primeiros socorros, engasgo, queimaduras (~20 min), COVID (Nota Técnica 5/2026), conscientização das mamas (INCA), febre infantil, vacinação, atividade física (OMS) e medicação no idoso corrigidos/atualizados.
+- Traduções completas nos 3 idiomas (antes só 7 dicas e 4 categorias traduzidas).
+- Fonte oficial por dica quando aplicável e aviso de que o app não substitui atendimento médico (192 em emergência).
+
 ## v2.1.0 — perfil local (2026-12-26)
 
 - Tela de entrada com perfis do aparelho: criar perfil só com nome e avatar (cor + ícone escolhíveis), sem PIN e sem conta externa; opção de entrar como visitante.
