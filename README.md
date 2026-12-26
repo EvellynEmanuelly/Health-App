@@ -80,3 +80,8 @@ Verificação de tipos: `npm run typecheck`.
 1.1.0 — limpeza da base (componentes e dependências não usados removidos),
 atualização do Next.js para a última 14.2.x corrigida, correções de navegação,
 acessibilidade e validação de dados salvos.
+
+## Histórico de versões
+
+- **v1.1.0** (atual, na raiz): base limpa, atualização de segurança e correções de bugs — detalhes no [CHANGELOG.md](CHANGELOG.md).
+- **v1.0**: versão original, preservada inteira em [`legacy-v1/`](legacy-v1/).
