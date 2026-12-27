@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.2.3 — nome corrigido: Health-App (2026-12-27)
+
+- Grafia corrigida de Heath para Health em todos os lugares: nome do projeto, pacote, textos, card e links do portfólio.
+- App agora em https://evellynemanuelly.github.io/projetos/health-app/ — o endereço antigo /projetos/heath-app/ redireciona para o novo.
+- Sem mudança visual ou de conteúdo; perfis e favoritos salvos no aparelho são mantidos.
+
 ## v2.2.2 — excluir perfis (2026-12-26)
 
 - Configurações ganhou a lista de perfis do aparelho com exclusão por perfil e confirmação clara; excluir apaga os favoritos daquele perfil e, se for o perfil ativo, volta para a tela de entrada. Nos 3 idiomas.

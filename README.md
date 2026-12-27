@@ -1,10 +1,10 @@
-# Heath-App — Guia de Saúde Básica
+# Health-App — Guia de Saúde Básica
 
 Aplicativo web de saúde básica e primeiros socorros, pensado para celular:
 conteúdo organizado por categorias, busca, favoritos e acessibilidade, sem
 precisar de cadastro nem de servidor — tudo roda no navegador.
 
-**▶ Rodando dentro do portfólio:** https://evellynemanuelly.github.io/projetos/heath-app/
+**▶ Rodando dentro do portfólio:** https://evellynemanuelly.github.io/projetos/health-app/
 
 > **Aviso:** o conteúdo é informativo e **não substitui atendimento médico**.
 > Em emergência, ligue **192** (SAMU), **193** (Bombeiros) ou **190** (Polícia Militar).
@@ -82,12 +82,12 @@ Verificação de tipos: `npm run typecheck`.
 
 ## Versão
 
-2.2.2 — exclusão de perfis nas Configurações; 2.2.1 — saudação com o nome do perfil na tela inicial; 2.2.0 — conteúdo das dicas conferido contra fontes oficiais; 2.1.0 — perfil local (nome e avatar, sem conta) sobre a reformulação visual "azul saúde" (cabeçalhos em degradê, cards arredondados,
+2.2.3 — nome corrigido para Health-App; 2.2.2 — exclusão de perfis nas Configurações; 2.2.1 — saudação com o nome do perfil na tela inicial; 2.2.0 — conteúdo das dicas conferido contra fontes oficiais; 2.1.0 — perfil local (nome e avatar, sem conta) sobre a reformulação visual "azul saúde" (cabeçalhos em degradê, cards arredondados,
 menu inferior em pílula flutuante), vídeos oficiais das manobras nas dicas e
 tema escuro conferido em todas as telas.
 
 ## Histórico de versões
 
-- **v2.2.2** (atual, na raiz): exclusão de perfis, saudação na tela inicial, dicas auditadas, traduções completas e fontes oficiais. **v2.1.0**: perfil local com favoritos por perfil. **v2.0.0**: reformulação visual completa, menu pílula e vídeos oficiais das manobras — detalhes no [CHANGELOG.md](CHANGELOG.md).
+- **v2.2.3** (atual): nome corrigido para Health-App em todos os lugares. **v2.2.2**: exclusão de perfis, saudação na tela inicial, dicas auditadas, traduções completas e fontes oficiais. **v2.1.0**: perfil local com favoritos por perfil. **v2.0.0**: reformulação visual completa, menu pílula e vídeos oficiais das manobras — detalhes no [CHANGELOG.md](CHANGELOG.md).
 - **v1.1.0**: base limpa, atualização de segurança e correções de bugs.
 - **v1.0**: versão original, preservada inteira em [`legacy-v1/`](legacy-v1/).

@@ -1,6 +1,8 @@
-# Heath-App v1.0 (legacy)
+# Health-App v1.0 (legacy)
 
-Versão original do Heath-App, preservada como estava antes da limpeza e das correções da v1.1.0 (dezembro de 2026). Não é mais mantida — a versão atual fica na raiz do repositório. Guardada aqui para referência e histórico, no mesmo padrão do Spotify Dashboard.
+> Nota: o nome original era grafado "Heath-App"; a grafia foi corrigida para **Health-App** na v2.2.3. O conteúdo histórico abaixo foi preservado como estava.
+
+Versão original do Health-App, preservada como estava antes da limpeza e das correções da v1.1.0 (dezembro de 2026). Não é mais mantida — a versão atual fica na raiz do repositório. Guardada aqui para referência e histórico, no mesmo padrão do Spotify Dashboard.
 
 ---
 

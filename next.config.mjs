@@ -29,7 +29,7 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // Static export for embedding inside the portfolio (BASE_PATH=/projetos/heath-app).
+  // Static export for embedding inside the portfolio (BASE_PATH=/projetos/health-app).
   ...(basePath
     ? { output: "export", basePath, trailingSlash: true }
     : {
